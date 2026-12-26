@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Mitsubishi Electric Home",
+  "short_name": "Smart Home",
+  "description": "Lokalny demonstracyjny panel inteligentnego domu",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10171e",
+  "theme_color": "#d71920",
+  "icons": [
+    {
+      "src": "assets/mitsubishi-home-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/mitsubishi-home-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
