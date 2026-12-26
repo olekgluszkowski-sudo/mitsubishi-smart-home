@@ -1,4 +1,4 @@
-const CACHE_NAME = "mitsubishi-home-shell-v2";
+const CACHE_NAME = "mitsubishi-home-shell-v3";
 const BASE_URL = new URL("./", self.location.href);
 const APP_SHELL = [
   "./",
@@ -35,21 +35,32 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
+  if (request.mode === "navigate") {
+    const indexUrl = new URL("./index.html", BASE_URL).href;
+    event.respondWith(
+      fetch(request).then(response => {
+        if (!response.ok) return response;
+        return caches.open(CACHE_NAME)
+          .then(cache => cache.put(indexUrl, response.clone())
+            .then(() => response, error => {
+              console.error("Nie udało się zaktualizować kopii offline:", error);
+              return response;
+            }));
+      }).catch(() => caches.match(indexUrl).then(cached => cached || Response.error()))
+    );
+    return;
+  }
+
   event.respondWith(
     caches.match(request).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {
         if (!response.ok) return response;
-        const cacheKey = request.mode === "navigate"
-          ? new URL("./index.html", BASE_URL).href
-          : request.url;
         event.waitUntil(
-          caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, response.clone()))
+          caches.open(CACHE_NAME).then(cache => cache.put(request.url, response.clone()))
         );
         return response;
-      }).catch(() => request.mode === "navigate"
-        ? caches.match(new URL("./index.html", BASE_URL).href)
-        : Response.error());
+      }).catch(() => Response.error());
     })
   );
 });
