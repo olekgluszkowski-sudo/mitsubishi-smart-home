@@ -1171,6 +1171,11 @@
             .app.room-mode .room-detail-body { height: auto; }
             .app.room-mode .room-detail-content { height: auto; overflow: visible; }
         }
+        @media (max-width: 760px) and (display-mode: standalone) {
+            html { background: #18212a; }
+            .main { padding-top: calc(12px + max(env(safe-area-inset-top), 44px)); }
+            .app.room-mode .main { padding-top: calc(8px + max(env(safe-area-inset-top), 44px)); }
+        }
         @media (max-width: 380px) {
             .main { padding-right: 9px; padding-left: 9px; }
             .search { width: 92px; }
