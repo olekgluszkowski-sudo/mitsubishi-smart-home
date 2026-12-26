@@ -1,0 +1,2961 @@
+<html>
+<head>
+    <meta http-equiv="x-ua-compatible" content="IE=edge">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Mitsubishi Electric Home</title>
+    
+    <style>
+        :root {
+            --blue: #d71920;
+            --ink: #f1f4f6;
+            --muted: #aebbc5;
+            --surface: #293e4c;
+            --line: rgba(204,218,226,.14);
+            --panel-dark: #1c2b36;
+        }
+        * { box-sizing: border-box; }
+        html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+        body {
+            font-family: Segoe UI, Arial, sans-serif;
+            color: var(--ink);
+            background: linear-gradient(145deg, #10171e 0%, #18232d 52%, #10171e 100%);
+        }
+        .app {
+            height: 100%;
+            display: grid;
+            grid-template-columns: 230px 1fr;
+        }
+        .sidebar {
+            height: 100%;
+            overflow-y: auto;
+            padding: 28px 18px 20px;
+            border-right: 1px solid var(--line);
+            background: #18212a;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 0 10px 28px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: .3px;
+            line-height: 1.12;
+        }
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: white;
+            background: var(--blue);
+            box-shadow: 0 8px 20px rgba(215,25,32,.24);
+            font-size: 22px;
+        }
+        .nav-button {
+            width: 100%;
+            height: 40px;
+            margin: 4px 0;
+            border: 0;
+            border-radius: 12px;
+            background: transparent;
+            color: #c0cbd2;
+            font: 600 12px Segoe UI, Arial, sans-serif;
+            text-align: left;
+            padding: 0 14px;
+            cursor: pointer;
+        }
+        .nav-button.active {
+            color: white;
+            background: var(--blue);
+        }
+        .nav-button span { display: inline-block; width: 30px; font-size: 17px; }
+        .nav-button span { width: 24px; }
+        .main {
+            min-width: 0;
+            height: 100%;
+            padding: 24px 28px;
+            overflow: auto;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 22px;
+            gap: 18px;
+        }
+        .eyebrow { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+        h1 { margin: 0; font-size: 30px; letter-spacing: -.5px; }
+        .avatar {
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: #24333e;
+            border-color: #42515b;
+            color: #ff7479;
+            font-size: 20px;
+            text-align: center;
+            line-height: 42px;
+            flex: 0 0 auto;
+        }
+        .search {
+            width: min(290px, 34%);
+            height: 42px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #202c36;
+            border-color: #40505c;
+            padding: 0 13px;
+            color: #f1f4f6;
+            font: 14px Segoe UI, Arial, sans-serif;
+            outline: none;
+        }
+        .search:focus { border-color: rgba(255,88,94,.8); }
+        .search::placeholder { color: #9eabb5; }
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 22px 0 12px;
+        }
+        .section-title h2 { margin: 0; font-size: 17px; }
+        .section-title span { color: var(--muted); font-size: 12px; }
+        .scenes {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(130px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .scene {
+            min-height: 62px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            background: var(--surface);
+            color: white;
+            padding: 10px 12px;
+            text-align: left;
+            font: 700 13px Segoe UI, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .scene:hover, .device:hover { border-color: rgba(215,25,32,.7); }
+        .scene { color: white; border-color: #425c6e; }
+        .scene:hover { background: #354f60; }
+        .scene span { display: block; margin-bottom: 4px; font-size: 18px; }
+        .notice {
+            display: none;
+            margin: 0 0 12px;
+            padding: 10px 13px;
+            border-radius: 11px;
+            background: #44272b;
+            color: #ffb5b8;
+            font-size: 12px;
+        }
+        .simulation {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            gap: 14px;
+            margin: 0 0 16px;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #1b2731;
+            color: #f1f4f6;
+        }
+        .simulation-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .simulation-dot {
+            width: 10px;
+            height: 10px;
+            flex: 0 0 auto;
+            border-radius: 50%;
+            background: #ccd3df;
+        }
+        .simulation-dot.running {
+            background: #28a06a;
+            box-shadow: 0 0 0 5px rgba(40,160,106,.12);
+        }
+        .simulation-copy { min-width: 0; }
+        .simulation-copy strong { display: block; color: #f1f4f6; font-size: 13px; }
+        .simulation-copy span {
+            display: block;
+            margin-top: 3px;
+            color: #aebbc5;
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .device {
+            cursor: pointer;
+            transition: border-color .15s, transform .15s;
+        }
+        .device:hover { transform: translateY(-2px); }
+        .settings {
+            margin-top: 22px;
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: #293e4c;
+        }
+        .settings strong { color: white; }
+        .settings p { margin: 6px 0 14px; color: #d0dae0; font-size: 12px; }
+        .action-button {
+            margin: 0 8px 0 0;
+            padding: 9px 13px;
+            border: 0;
+            border-radius: 10px;
+            background: #354a58;
+            color: white;
+            font: 700 12px Segoe UI, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .action-button.primary { background: var(--blue); color: white; }
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,.68);
+            padding: 20px;
+        }
+        .modal.open { display: flex; }
+        .modal-card {
+            width: 100%;
+            max-width: 960px;
+            max-height: 92%;
+            overflow-y: auto;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            border-color: #465967;
+            background: #1b2731;
+            color: #f1f4f6;
+            box-shadow: 0 20px 60px rgba(0,0,0,.55);
+        }
+        .modal-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-heading h2 { margin: 0; font-size: 20px; }
+        .close-button {
+            width: 32px;
+            height: 32px;
+            border: 0;
+            border-radius: 50%;
+            background: #34444f;
+            color: #f1f4f6;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .detail-icon {
+            width: 64px;
+            height: 64px;
+            display: grid;
+            place-items: center;
+            margin: 22px auto 10px;
+            border-radius: 20px;
+            background: #44272b;
+            color: var(--blue);
+            font-size: 28px;
+        }
+        .detail-name { color: #f1f4f6; text-align: center; font-size: 17px; font-weight: 700; }
+        .detail-room { margin-top: 4px; color: var(--muted); text-align: center; font-size: 12px; }
+        .detail-status { margin: 14px 0; color: var(--blue); text-align: center; font-size: 13px; }
+        .range-label { display: block; margin: 18px 0 7px; font-size: 12px; font-weight: 700; }
+        .range-control { width: 100%; accent-color: var(--blue); }
+        .modal-card .action-button { width: auto; margin-top: 8px; padding: 9px 12px; }
+        .modal-device-title { margin: 8px 0 2px; color: #f1f4f6; font-size: 20px; font-weight: 700; }
+        .modal-device-room { margin-bottom: 10px; color: #aebbc5; font-size: 11px; }
+        .modal-device-icon { width: 44px; height: 44px; margin: 4px auto 2px; display: flex; align-items: center; justify-content: center; border: 1px solid #33434d; border-radius: 50%; background: #1b282f; color: #edf5f8; font-size: 22px; }
+        .device-workspace { display: flex; align-items: stretch; gap: 14px; }
+        .device-visual-panel {
+            min-width: 0;
+            flex: 1 1 58%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 14px;
+            border: 1px solid #354957;
+            border-radius: 16px;
+            background: #101920;
+        }
+        .device-controls-panel {
+            min-width: 260px;
+            flex: 0 0 34%;
+            padding: 13px;
+            border: 1px solid #354957;
+            border-radius: 16px;
+            background: #202e38;
+        }
+        .device-control-heading { margin: 0 0 8px; color: #aebbc5; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .device-action-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .device-action {
+            min-height: 30px;
+            padding: 6px 9px;
+            border: 1px solid #465967;
+            border-radius: 8px;
+            background: #2c404e;
+            color: #f1f4f6;
+            font: 600 10px Segoe UI, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .device-action:hover { border-color: #d71920; background: #354a58; }
+        .device-action.primary { border-color: #d71920; background: #d71920; }
+        .device-stat-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0; }
+        .device-stat {
+            min-width: 76px;
+            flex: 1 1 auto;
+            padding: 7px 8px;
+            border: 1px solid #354957;
+            border-radius: 8px;
+            background: #18242d;
+        }
+        .device-stat span { display: block; color: #aebbc5; font-size: 9px; }
+        .device-stat strong { display: block; margin-top: 3px; color: #f1f4f6; font-size: 12px; }
+        .device-feedback { min-height: 15px; margin-top: 7px; color: #ff8589; font-size: 10px; }
+        .tv-frame {
+            position: relative;
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+            padding: 8px;
+            border: 2px solid #56616a;
+            border-radius: 12px;
+            background: #050709;
+        }
+        .tv-screen {
+            min-height: 235px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border-radius: 5px;
+            background: radial-gradient(ellipse at center, #27374b, #080c12 72%);
+            color: white;
+            text-align: center;
+            transition: opacity .15s;
+        }
+        .tv-screen.off { background: #020304; color: #343b42; }
+        .tv-screen-content strong { display: block; font-size: 30px; letter-spacing: 2px; }
+        .tv-screen-content span { display: block; margin-top: 8px; color: #d7e0e8; font-size: 11px; }
+        .tv-screen-content .netflix-mark { color: #e50914; font-size: 35px; font-weight: 800; }
+        .tv-brand { margin-top: 5px; color: #919ba3; font-size: 9px; text-align: right; }
+        .tv-stand { width: 80px; height: 13px; margin: 0 auto; border-bottom: 5px solid #20262b; border-left: 14px solid transparent; border-right: 14px solid transparent; }
+        .remote {
+            width: 130px;
+            margin: 12px auto 0;
+            padding: 9px;
+            border: 1px solid #4a5359;
+            border-radius: 18px;
+            background: linear-gradient(90deg,#171c20,#333a40,#171c20);
+            box-shadow: 0 8px 15px rgba(0,0,0,.35);
+            text-align: center;
+        }
+        .remote-brand { margin-bottom: 6px; color: #d6dce0; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+        .remote-key {
+            min-width: 26px;
+            height: 25px;
+            margin: 2px;
+            border: 1px solid #525c64;
+            border-radius: 50%;
+            background: #242b31;
+            color: #f1f4f6;
+            font: 700 9px Segoe UI, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .remote-key:hover { background: #465967; }
+        .remote-key.netflix { border-radius: 6px; color: #ff4b55; }
+        .audio-layout { min-height: 230px; display: flex; align-items: flex-end; justify-content: center; gap: 8px; padding: 12px 4px 4px; }
+        .audio-speaker { width: 42px; height: 114px; display: flex; flex-direction: column; justify-content: space-around; align-items: center; padding: 5px; border: 1px solid #52616b; border-radius: 6px; background: linear-gradient(90deg,#101419,#303941,#11161a); }
+        .audio-speaker.small { width: 30px; height: 70px; }
+        .speaker-cone { width: 21px; height: 21px; border: 3px solid #88949c; border-radius: 50%; background: radial-gradient(circle,#111 25%,#687780 30%,#1b242b 68%); }
+        .audio-speaker.small .speaker-cone { width: 15px; height: 15px; }
+        .audio-sub { width: 48px; height: 105px; display: flex; align-items: center; justify-content: center; border: 1px solid #53616b; border-radius: 5px; background: linear-gradient(90deg,#101419,#29343c,#101419); color: #aebbc5; font-size: 8px; writing-mode: vertical-rl; }
+        .audio-receiver { width: 104px; height: 55px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid #596771; border-radius: 5px; background: linear-gradient(#303a42,#11171c); color: #81e7b2; font: 700 9px Consolas,monospace; }
+        .audio-receiver span { margin-top: 5px; color: #9ba8b0; font: 8px Segoe UI,Arial,sans-serif; }
+        .audio-center { width: 64px; height: 25px; margin: 0 auto 5px; display: flex; align-items: center; justify-content: space-around; border: 1px solid #596771; border-radius: 5px; background: #1b2227; }
+        .audio-center .speaker-cone { width: 13px; height: 13px; border-width: 2px; }
+        .router-visual { width: 220px; height: 92px; margin: 25px auto 15px; position: relative; border: 2px solid #53616b; border-radius: 12px; background: linear-gradient(#384b59,#1d2b35); text-align: center; }
+        .router-antenna { position: absolute; top: -42px; width: 5px; height: 48px; border-radius: 5px; background: #9ba9b2; }
+        .router-antenna.left { left: 26px; transform: rotate(-12deg); }
+        .router-antenna.right { right: 26px; transform: rotate(12deg); }
+        .router-lights { margin-top: 52px; color: #55e8a5; font-size: 12px; letter-spacing: 7px; }
+        .router-chart { height: 75px; display: flex; align-items: flex-end; gap: 5px; padding: 8px; border-bottom: 1px solid #52616b; }
+        .router-bar { flex: 1 1 auto; min-width: 5px; border-radius: 3px 3px 0 0; background: #3fc48b; }
+        .light-visual { width: 210px; height: 210px; margin: 8px auto; position: relative; border: 5px solid #64727b; border-radius: 50%; background: #f4f0d6; box-shadow: 0 0 38px rgba(255,244,170,.55), inset 0 0 0 6px #fff; }
+        .light-visual.double:before { content: ""; position: absolute; inset: 22px; border: 4px solid #77858c; border-radius: 50%; }
+        .light-bulbs { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; }
+        .light-bulb { width: 30px; height: 30px; margin: 5px; border: 2px solid #c9b85e; border-radius: 50%; background: #fff8cb; box-shadow: 0 0 14px rgba(255,237,126,.8); }
+        .vacuum-visual { width: 190px; height: 190px; margin: 10px auto 22px; display: flex; align-items: center; justify-content: center; border: 7px solid #77858e; border-radius: 50%; background: radial-gradient(circle,#455660 0 24%,#1e2b33 26% 68%,#52616a 70%); box-shadow: 0 14px 24px rgba(0,0,0,.4); color: white; font-size: 13px; font-weight: 700; }
+        .generic-device-visual { width: 155px; height: 165px; margin: 12px auto; display: flex; align-items: center; justify-content: center; border: 2px solid #596873; border-radius: 16px; background: linear-gradient(145deg,#435764,#19252e); color: #f1f4f6; box-shadow: 0 12px 25px rgba(0,0,0,.35); font-size: 42px; }
+        .climate-visual { width: 175px; height: 175px; margin: 8px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 9px solid #536772; border-radius: 50%; background: radial-gradient(circle,#263843 0 45%,#121b21 47%); box-shadow: 0 10px 22px rgba(0,0,0,.38), inset 0 0 18px rgba(79,196,156,.18); color: #8fe3c1; }
+        .climate-visual strong { font: 700 38px Segoe UI,Arial,sans-serif; }
+        .climate-visual span { margin-top: 3px; color: #b8c7cf; font-size: 10px; }
+        .shade-visual { width: 210px; height: 175px; margin: 8px auto; position: relative; overflow: hidden; border: 8px solid #40545f; border-radius: 8px; background: linear-gradient(#99b9c8,#e9ece7); }
+        .shade-slat { width: 100%; height: 7px; margin-bottom: 3px; background: repeating-linear-gradient(90deg,#d8e0df,#d8e0df 25px,#9aa9ad 27px,#9aa9ad 29px); }
+        .shade-screen { position: absolute; left: 0; right: 0; top: 0; height: 100%; border-bottom: 3px solid #657780; background: linear-gradient(#f2f5f4,#bdc8c9); transition: height .15s; }
+        .sensor-visual { width: 210px; height: 125px; margin: 12px auto; position: relative; overflow: hidden; border: 2px solid #596873; border-radius: 110px 110px 12px 12px; background: radial-gradient(circle at 50% 100%,#263944 0 39%,#11191e 40%); }
+        .sensor-needle { width: 4px; height: 82px; position: absolute; left: 103px; bottom: 0; transform-origin: 50% 100%; border-radius: 4px; background: #ef4a50; }
+        .sensor-value { position: absolute; left: 0; right: 0; bottom: 12px; color: #d8eeec; font: 700 24px Consolas,monospace; text-align: center; }
+        .lock-visual { width: 155px; height: 180px; margin: 8px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 5px solid #5a6b75; border-radius: 26px 26px 10px 10px; background: linear-gradient(145deg,#3d4e59,#17242b); color: #edf4f6; }
+        .lock-wheel { width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; border: 8px solid #aab6bc; border-radius: 50%; background: #26343c; box-shadow: 0 8px 16px rgba(0,0,0,.35); font-size: 38px; }
+        .lock-state { margin-top: 12px; color: #90dfbd; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+        .water-visual { width: 210px; height: 150px; margin: 10px auto; position: relative; border: 2px solid #536875; border-radius: 18px; background: linear-gradient(#1d3039,#111a20); }
+        .water-tank { width: 78px; height: 100px; position: absolute; left: 66px; bottom: 14px; border: 4px solid #7d929b; border-radius: 8px 8px 18px 18px; background: linear-gradient(to top,#42a9c9 0 65%,#dce9e8 66%); overflow: hidden; }
+        .water-tank.off { background: linear-gradient(to top,#59656b 0 65%,#dce9e8 66%); }
+        .water-drop { position: absolute; left: 94px; top: 18px; width: 20px; height: 26px; border-radius: 70% 70% 70% 10%; background: #75d5ed; transform: rotate(-45deg); box-shadow: 0 42px 0 #75d5ed, 0 84px 0 rgba(117,213,237,.35); }
+        .appliance-visual { width: 190px; height: 170px; margin: 8px auto; display: flex; flex-direction: column; border: 3px solid #657780; border-radius: 12px; background: linear-gradient(145deg,#eceeed,#8e9a9f); box-shadow: 0 10px 20px rgba(0,0,0,.38); color: #26343a; }
+        .appliance-display { height: 48px; margin: 12px; display: flex; align-items: center; justify-content: center; border: 3px solid #4d5d65; border-radius: 7px; background: #14252b; color: #69e8b3; font: 700 13px Consolas,monospace; }
+        .appliance-door { flex: 1 1 auto; margin: 0 22px 15px; border: 6px solid #4d5d65; border-radius: 12px; background: radial-gradient(circle,#6e8188 0 16%,#24343b 18% 48%,#10191d 50%); }
+        .network-visual { width: 210px; height: 150px; margin: 10px auto; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 18px; border: 2px solid #536875; border-radius: 18px; background: radial-gradient(circle at 50% 20%,rgba(75,195,154,.12),transparent 45%),#17242b; }
+        .network-rack { width: 58px; height: 92px; margin-bottom: 18px; border: 3px solid #71818a; border-radius: 8px; background: repeating-linear-gradient(0deg,#253740 0 18px,#111a20 19px 23px); }
+        .network-signal { position: absolute; left: 50%; top: 14px; width: 70px; height: 70px; margin-left: -35px; border: 3px solid #55c994; border-radius: 50%; box-shadow: 0 0 18px rgba(85,201,148,.35), inset 0 0 18px rgba(85,201,148,.18); }
+        .network-signal.off { border-color: #69777e; box-shadow: none; }
+        .fan-visual { width: 210px; height: 210px; margin: 6px auto; position: relative; display: flex; align-items: center; justify-content: center; border: 8px solid #60727d; border-radius: 50%; background: radial-gradient(circle,#263942 0 12%,#d7e1e1 13% 14%,#1d2b32 15% 100%); box-shadow: 0 12px 24px rgba(0,0,0,.35); }
+        .fan-hub { width: 48px; height: 48px; z-index: 3; display: flex; align-items: center; justify-content: center; border: 5px solid #82949c; border-radius: 50%; background: #26343b; color: #dce7ea; font-size: 12px; }
+        .fan-blades { width: 210px; height: 210px; position: absolute; left: 0; top: 0; }
+        .fan-running .fan-blades { animation: fanSpin .8s linear infinite; }
+        .fan-blade { width: 64px; height: 28px; position: absolute; left: 73px; top: 91px; transform-origin: 32px 14px; border-radius: 90% 20% 90% 20%; background: linear-gradient(90deg,#9aadb3,#dbe5e5); }
+        .fan-blade.b1 { transform: rotate(0deg) translateX(48px); }
+        .fan-blade.b2 { transform: rotate(120deg) translateX(48px); }
+        .fan-blade.b3 { transform: rotate(240deg) translateX(48px); }
+        @keyframes fanSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .generator-visual { width: 220px; height: 135px; margin: 22px auto 10px; position: relative; border: 5px solid #697981; border-radius: 12px; background: linear-gradient(90deg,#303e45,#7b8a90 18%,#303e45 36%,#7b8a90 55%,#303e45 74%,#26353b); box-shadow: 0 12px 24px rgba(0,0,0,.38); }
+        .generator-meter { width: 75px; height: 38px; position: absolute; right: 18px; top: 18px; border: 3px solid #aab6bb; border-radius: 5px; background: #16252b; color: #72dfad; font: 700 12px Consolas,monospace; text-align: center; line-height: 38px; }
+        .generator-running { box-shadow: 0 12px 24px rgba(0,0,0,.38), 0 0 18px rgba(109,229,174,.28); }
+        .computer-visual { width: 220px; height: 170px; margin: 8px auto; display: flex; flex-direction: column; align-items: center; }
+        .computer-screen { width: 210px; height: 125px; display: flex; align-items: center; justify-content: center; border: 8px solid #4f6069; border-radius: 12px; background: linear-gradient(135deg,#102d3a,#061117); color: #69dba9; font: 700 12px Consolas,monospace; box-shadow: 0 12px 24px rgba(0,0,0,.38); }
+        .computer-screen.off { background: #11171a; color: #69777d; }
+        .computer-base { width: 120px; height: 10px; margin-top: 8px; border-radius: 50%; background: #73858d; }
+        .computer-neck { width: 18px; height: 24px; margin-top: -2px; background: #73858d; }
+        .transformer-visual { width: 210px; height: 150px; margin: 12px auto; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 16px; border: 3px solid #60727b; border-radius: 16px; background: linear-gradient(#2d414b,#17252b); }
+        .transformer-coil { width: 58px; height: 100px; margin-bottom: 20px; border: 7px solid #72848c; border-radius: 50%; background: repeating-linear-gradient(0deg,#b58f55 0 7px,#3d4e54 8px 12px); box-shadow: 0 8px 16px rgba(0,0,0,.35); }
+        .transformer-led { position: absolute; top: 12px; right: 18px; width: 10px; height: 10px; border-radius: 50%; background: #55cf98; box-shadow: 0 0 12px #55cf98; }
+        .induction-visual { width: 210px; height: 150px; margin: 10px auto; display: grid; grid-template-columns: repeat(2,58px); grid-auto-rows:58px; gap:12px; align-content:center; justify-content:center; border:5px solid #4d606a; border-radius:14px; background:linear-gradient(145deg,#1c2a31,#0c1418); }
+        .induction-zone { display:flex; align-items:center; justify-content:center; border:3px solid #7c8c93; border-radius:50%; background:radial-gradient(circle,#26353b 0 28%,#10191d 30% 66%,#6f7e84 68%); color:#75dbb0; font-size:9px; font-weight:700; }
+        .induction-zone.on { box-shadow:0 0 15px rgba(117,219,176,.45); color:white; }
+        .fridge-visual { width:155px; height:190px; margin:6px auto; display:flex; border:5px solid #70818a; border-radius:12px; background:linear-gradient(90deg,#dce4e4 0 48%,#b8c5c7 49% 51%,#edf1ef 52%); box-shadow:0 12px 22px rgba(0,0,0,.38); }
+        .fridge-door { flex:1; position:relative; border-right:1px solid #7e8e94; }
+        .fridge-door:last-child { border:0; }
+        .fridge-handle { width:5px; height:58px; position:absolute; right:12px; top:28px; border-radius:4px; background:#5d6c72; }
+        .fridge-led { width:34px; height:4px; position:absolute; left:20px; bottom:16px; border-radius:4px; background:#e8f6bb; box-shadow:0 0 10px #e8f6bb; }
+        .cabinet-visual { width:190px; height:178px; margin:10px auto; position:relative; display:flex; align-items:flex-end; justify-content:center; gap:12px; border:5px solid #675b50; border-radius:8px; background:linear-gradient(90deg,#322b25,#5b4e43,#322b25); }
+        .cabinet-light { position:absolute; left:18px; right:18px; top:12px; height:5px; border-radius:5px; background:#f7d77c; box-shadow:0 0 16px #f7d77c; }
+        .whisky-bottle { width:29px; height:118px; position:relative; border:3px solid #9d8d72; border-radius:10px 10px 5px 5px; background:linear-gradient(#6d3a18,#b77a30 65%,#4d2912); box-shadow:0 5px 8px rgba(0,0,0,.35); }
+        .whisky-bottle:before { content:""; width:11px; height:28px; position:absolute; left:6px; top:-27px; border:2px solid #8e7d66; border-radius:4px 4px 0 0; background:#24170f; }
+        .whisky-bottle:after { content:"LED"; position:absolute; left:3px; right:3px; top:48px; padding:4px 0; border-radius:3px; background:#e8ca83; color:#3c2d20; font:700 8px Segoe UI,Arial,sans-serif; text-align:center; }
+        .washing-visual { width:185px; height:185px; margin:8px auto; border:6px solid #667981; border-radius:16px; background:linear-gradient(145deg,#edf2f1,#9daab0); box-shadow:0 12px 22px rgba(0,0,0,.35); }
+        .washing-display { width:68px; height:24px; margin:12px 0 0 95px; border:2px solid #53636a; border-radius:4px; background:#173039; color:#63ddb2; font:700 9px Consolas,monospace; line-height:24px; text-align:center; }
+        .washing-door { width:118px; height:118px; margin:10px auto; display:flex; align-items:center; justify-content:center; border:8px solid #53636a; border-radius:50%; background:radial-gradient(circle,#93bac4 0 18%,#3d6872 20% 55%,#1b3037 57%); box-shadow:inset 0 0 14px rgba(0,0,0,.55); }
+        .washing-door span { width:55px; height:55px; border:3px solid rgba(207,232,236,.6); border-radius:50%; }
+        .oven-visual { width:190px; height:180px; margin:8px auto; border:6px solid #5d6c73; border-radius:12px; background:linear-gradient(145deg,#d8dedc,#858f93); box-shadow:0 12px 22px rgba(0,0,0,.35); }
+        .oven-display { height:28px; margin:10px 14px; border:2px solid #4d5d64; border-radius:4px; background:#15272d; color:#70ddb2; font:700 10px Consolas,monospace; line-height:28px; text-align:center; }
+        .oven-window { height:118px; margin:0 18px 10px; border:8px solid #4d5c63; border-radius:7px; background:radial-gradient(circle at 50% 70%,#c36d2d 0 6%,#6d3421 8% 16%,#19252a 18%); }
+        .hood-visual { width:220px; height:110px; margin:32px auto 20px; position:relative; border:4px solid #77868d; clip-path:polygon(18% 0,82% 0,100% 100%,0 100%); background:linear-gradient(135deg,#dfe5e4,#66777e); }
+        .hood-light { width:90px; height:7px; position:absolute; left:65px; bottom:12px; border-radius:5px; background:#fff2a8; box-shadow:0 0 14px #fff2a8; }
+        .coffee-visual { width:155px; height:190px; margin:6px auto; position:relative; border:5px solid #626f75; border-radius:14px 14px 8px 8px; background:linear-gradient(145deg,#303a3e,#11191d); box-shadow:0 12px 22px rgba(0,0,0,.35); }
+        .coffee-top { width:86px; height:28px; position:absolute; left:30px; top:-16px; border:4px solid #7d898d; border-radius:8px 8px 2px 2px; background:#252f33; }
+        .coffee-screen { width:86px; height:32px; position:absolute; left:30px; top:28px; border:3px solid #64747a; border-radius:5px; background:#10272d; color:#78ddb3; font:700 9px Consolas,monospace; line-height:32px; text-align:center; }
+        .coffee-cup { width:62px; height:50px; position:absolute; left:42px; bottom:26px; border:5px solid #e2e5df; border-radius:3px 3px 22px 22px; background:#1f2a2d; }
+        .mirror-visual { width:180px; height:210px; margin:8px auto; position:relative; border:8px solid #60737c; border-radius:14px; background:linear-gradient(135deg,#f1f5f2,#7eb3bd); box-shadow:0 12px 22px rgba(0,0,0,.35),0 0 20px rgba(185,242,215,.25); }
+        .mirror-led { position:absolute; inset:10px; border:4px solid #e9ffbc; border-radius:9px; opacity:.8; box-shadow:0 0 14px #e9ffbc,inset 0 0 14px #e9ffbc; }
+        .mirror-shine { position:absolute; width:55px; height:180px; left:60px; top:7px; transform:rotate(28deg); background:rgba(255,255,255,.24); }
+        .tap-visual { width:210px; height:155px; margin:12px auto; position:relative; border:2px solid #5d7079; border-radius:16px; background:linear-gradient(#1c2d34,#11191d); }
+        .tap-sink { width:150px; height:58px; position:absolute; left:28px; bottom:14px; border:5px solid #91a1a6; border-radius:4px 4px 45px 45px; background:linear-gradient(#7f949a,#3e555d); }
+        .tap-spout { width:88px; height:82px; position:absolute; left:60px; top:12px; border:12px solid #adb9bc; border-bottom:0; border-radius:65px 65px 0 0; }
+        .tap-stream { width:7px; height:58px; position:absolute; left:101px; top:62px; border-radius:5px; background:#75d4ed; box-shadow:0 0 8px rgba(117,212,237,.7); }
+        .device-slider-row { margin: 10px 0; }
+        .device-slider-row label { display: block; margin-bottom: 4px; color: #dce4e9; font-size: 10px; font-weight: 700; }
+        .device-slider-row input { width: 100%; }
+        @media (max-width: 700px) {
+            .device-workspace { display: block; }
+            .device-controls-panel { min-width: 0; margin-top: 10px; }
+            .tv-screen { min-height: 160px; }
+            .audio-layout { transform: scale(.85); }
+        }
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 24px;
+            border: 1px dashed var(--line);
+            border-radius: 16px;
+            color: #aebbc5;
+            text-align: center;
+            font-size: 13px;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        .summary {
+            min-height: 116px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: #293e4c;
+        }
+        .summary-label { color: #e3ebf0; font-size: 12px; font-weight: 700; }
+        .summary-value { margin: 8px 0 6px; color: white; font-size: 24px; font-weight: 700; }
+        .summary-meta { color: white; font-size: 12px; }
+        .summary-meta.orange { color: #ffe1b5; }
+        .page-view { margin: 0 0 22px; }
+        .page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:8px 0 16px; }
+        .page-heading h2 { margin:0; font-size:22px; }
+        .page-heading p { margin:5px 0 0; color:#aebbc5; font-size:11px; }
+        .page-badge { padding:7px 10px; border:1px solid #40545f; border-radius:20px; background:#1d2b34; color:#9ce1c0; font-size:10px; white-space:nowrap; }
+        .dash-grid { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:12px; }
+        .dash-card,.control-panel,.cabinet-panel,.zone-card,.plc-card,.alarm-card,.door-card,.calibration-row { border:1px solid #354957; border-radius:12px; background:#1b2932; }
+        .dash-card { min-width:145px; flex:1 1 145px; padding:12px; }
+        .dash-card span,.mini-label { color:#aebbc5; font-size:9px; text-transform:uppercase; letter-spacing:.4px; }
+        .dash-card strong { display:block; margin:7px 0 3px; color:white; font-size:21px; }
+        .dash-card small { color:#91a3ac; font-size:9px; }
+        .page-columns { display:flex; align-items:stretch; gap:12px; margin:12px 0; }
+        .control-panel { min-width:0; flex:1 1 50%; padding:14px; }
+        .control-panel h3,.cabinet-panel h3 { margin:0 0 10px; font-size:13px; }
+        .connection-list,.calibration-list,.lock-list,.zone-list { display:flex; flex-direction:column; gap:6px; }
+        .connection-row,.calibration-row,.lock-row,.zone-row { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid #30434d; border-radius:8px; background:#17232a; }
+        .connection-row span,.lock-row span,.zone-row span { flex:1 1 auto; min-width:0; font-size:10px; }
+        .connection-row small,.lock-row small { color:#91a3ac; font-size:9px; }
+        .status-pill { padding:4px 7px; border-radius:12px; background:#253c37; color:#8fe0b5; font-size:9px; font-weight:700; }
+        .status-pill.off { background:#3c3030; color:#f0a1a1; }
+        .connection-graph { min-height:175px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; padding:14px; border:1px dashed #46606d; border-radius:10px; background:radial-gradient(ellipse,#223944,#152129); }
+        .connection-node { min-width:82px; padding:10px 8px; border:1px solid #45606b; border-radius:10px; background:#21323b; text-align:center; font-size:9px; }
+        .connection-node strong { display:block; margin-bottom:4px; font-size:10px; }
+        .connection-line { color:#78c9a5; font-size:15px; }
+        .cabinet-panel { padding:15px; margin:10px 0; }
+        .cabinet-bus { height:12px; margin:16px 0; border:1px solid #b49755; border-radius:5px; background:linear-gradient(#b49755,#5e5031); box-shadow:0 0 10px rgba(211,177,91,.18); }
+        .cabinet-rack { display:flex; align-items:stretch; gap:7px; min-height:170px; padding:10px; border:3px solid #53636b; border-radius:8px; background:linear-gradient(90deg,#10181c,#24323a,#11191e); }
+        .cabinet-module { min-width:56px; flex:1 1 75px; display:flex; flex-direction:column; justify-content:space-between; padding:8px 6px; border:1px solid #77858b; border-radius:5px; background:linear-gradient(90deg,#29363b,#536168,#27343a); text-align:center; }
+        .cabinet-module.plc { border-color:#9c8553; background:linear-gradient(90deg,#54472e,#806a3f,#493d29); }
+        .cabinet-module strong { font-size:12px; }
+        .cabinet-module span { color:#e0e8e8; font-size:8px; }
+        .cabinet-module small { color:#93ddb5; font-size:8px; }
+        .component-table { width:100%; border-collapse:collapse; font-size:10px; }
+        .component-table th,.component-table td { padding:8px; border-bottom:1px solid #30434d; text-align:left; }
+        .component-table th { color:#9aabb3; font-size:9px; text-transform:uppercase; }
+        .plc-grid,.zone-grid,.alarm-grid { display:flex; flex-wrap:wrap; gap:10px; }
+        .plc-card { min-width:230px; flex:1 1 30%; padding:13px; }
+        .plc-title { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+        .plc-title strong { font-size:12px; }
+        .plc-led { width:8px; height:8px; display:inline-block; margin-right:5px; border-radius:50%; background:#65747b; }
+        .plc-led.on { background:#63e0a5; box-shadow:0 0 9px #63e0a5; }
+        .plc-code { min-height:66px; margin:9px 0; padding:8px; border-radius:7px; background:#10191e; color:#9bdab9; font:9px/1.5 Consolas,monospace; white-space:pre-line; }
+        .loop-track { height:7px; margin:7px 0; overflow:hidden; border-radius:5px; background:#10191e; }
+        .loop-progress { height:100%; width:30%; background:#65c99c; transition:width .3s; }
+        .zone-card { min-width:180px; flex:1 1 23%; padding:12px; }
+        .zone-card h4 { margin:0 0 8px; font-size:11px; }
+        .zone-card .device-action { margin-top:8px; }
+        .zone-card input[type=range] { width:100%; }
+        .duct-layout { min-height:170px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; padding:14px; border:1px solid #3e5662; border-radius:12px; background:linear-gradient(135deg,#18272e,#1e333c); }
+        .duct-main { padding:14px; border:2px solid #6cae91; border-radius:8px; background:#203a36; font-size:10px; font-weight:700; }
+        .duct-branch { padding:8px; border:1px solid #47626d; border-radius:8px; background:#23343c; font-size:9px; }
+        .alarm-card { min-width:200px; flex:1 1 28%; padding:12px; }
+        .alarm-card h4 { margin:0 0 6px; font-size:11px; }
+        .alarm-card p { margin:0 0 9px; color:#aebbc5; font-size:9px; }
+        .alarm-banner { margin:10px 0; padding:11px; border:1px solid #345548; border-radius:9px; background:#1d352d; color:#9ae3bb; font-size:11px; }
+        .alarm-banner.triggered { border-color:#a64a4f; background:#40262a; color:#ffafb1; }
+        .door-rows { display:flex; flex-direction:column; gap:5px; max-height:390px; overflow:auto; }
+        .lock-row button,.calibration-row button { padding:5px 8px; border:1px solid #485d68; border-radius:7px; background:#2a3d47; color:#eef4f5; font:600 9px Segoe UI,Arial,sans-serif; cursor:pointer; }
+        .lock-row button.locked { border-color:#3e8d69; color:#9de3bb; }
+        .calibration-row { padding:8px; }
+        .calibration-row .cal-device { flex:1 1 auto; min-width:100px; font-size:10px; }
+        .calibration-row .cal-room { width:95px; color:#91a3ac; font-size:9px; }
+        .calibration-row.approved { border-left:3px solid #64c99b; }
+        .calibration-row.not-approved { border-left:3px solid #d66b6f; }
+        .page-action-bar { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+        .telemetry-note { margin:8px 0; color:#91a3ac; font-size:9px; }
+        .view-hidden { display:none !important; }
+        .rooms {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            overflow-x: hidden;
+        }
+        .room {
+            border: 0;
+            border-radius: 20px;
+            background: #344550;
+            color: #e1e8ec;
+            padding: 9px 15px;
+            font: 700 12px Segoe UI, Arial, sans-serif;
+            cursor: default;
+        }
+        .room.active { background: var(--blue); color: white; }
+        .devices {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(150px, 1fr));
+            gap: 12px;
+        }
+        .floorplan-card {
+            margin-bottom: 18px;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+        .floorplan-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 13px;
+        }
+        .floorplan-heading h2 { margin: 0; font-size: 17px; }
+        .floorplan-heading p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+        .plan-area {
+            flex: 0 0 auto;
+            padding: 7px 10px;
+            border: 1px solid #4b5f6c;
+            border-radius: 10px;
+            color: #fff;
+            background: #293e4c;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .floorplan {
+            width: 100%;
+            max-width: 760px;
+            margin: 0 auto;
+        }
+        .floorplan-canvas {
+            position: relative;
+            width: 100%;
+            height: 0;
+            padding-top: 73.684%;
+            overflow: hidden;
+            border: 0;
+            border-radius: 0;
+            background-color: #fff;
+            background-image: url("assets/house-floorplan-pdf-clean.png");
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-size: 100% 100%;
+            box-shadow: 0 12px 28px rgba(0,0,0,.24);
+        }
+        .plan-room {
+            position: absolute;
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            color: #111;
+            background: transparent;
+            text-align: center;
+            font-family: Segoe UI, Arial, sans-serif;
+            cursor: pointer;
+            transition: border-color .16s, background .16s;
+        }
+        .plan-room:hover {
+            z-index: 1;
+            border-color: transparent;
+            background: transparent;
+        }
+        .plan-room.selected {
+            z-index: 2;
+            border: 1px solid transparent;
+            background: transparent;
+        }
+        .room-chip {
+            display: inline-block;
+            max-width: 100%;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: #1b2731;
+            pointer-events: none;
+        }
+        .room-topline {
+            width: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+        }
+        .room-symbol { display: none; }
+        .room-name { color: #111; font-size: 10px; font-weight: 400; line-height: 1.05; white-space: nowrap; }
+        .room-area, .room-furniture { display: none; }
+        .room-readings { display: none; }
+        .room-reading {
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            color: #263b48;
+            font-size: 9px;
+            white-space: nowrap;
+        }
+        .light-dot { color: #8b9ba5; font-size: 11px; }
+        .light-dot.on { color: #ff6268; text-shadow: 0 0 9px rgba(255,80,88,.48); }
+        .plan-legend {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 10px;
+        }
+        .plan-live { display: inline-flex; align-items: center; gap: 5px; }
+        .plan-live i {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ee444a;
+            box-shadow: 0 0 8px rgba(238,68,74,.55);
+        }
+        .room-detail-card {
+            margin: 0 0 18px;
+            padding: 16px;
+            border: 1px solid #354957;
+            border-radius: 18px;
+            background: #1b2731;
+        }
+        .room-detail-card.room-detail-open {
+            display: block;
+            border-color: #d71920;
+            box-shadow: 0 12px 34px rgba(215,25,32,.12);
+        }
+        .room-detail-body {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+        .room-mini {
+            width: 180px;
+            height: 96px;
+            flex: 0 0 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #d71920;
+            border-radius: 14px;
+            background: #f7f8f8;
+            color: #1b2731;
+            text-align: center;
+        }
+        .room-mini-icon {
+            display: block;
+            margin-bottom: 7px;
+            color: #d71920;
+            font-size: 20px;
+        }
+        .room-mini-name {
+            display: block;
+            max-width: 150px;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.15;
+        }
+        .room-detail-content {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+        .room-detail-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 13px;
+        }
+        .room-detail-heading h3 { margin: 0; font-size: 16px; }
+        .room-detail-heading span { color: var(--muted); font-size: 11px; }
+        .room-device-list {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 9px;
+        }
+        .room-device {
+            min-width: 0;
+            display: grid;
+            grid-template-columns: 24px minmax(0,1fr) auto;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 7px;
+            border: 1px solid #354957;
+            border-radius: 12px;
+            background: #24333e;
+        }
+        .room-device-item {
+            color: inherit;
+            font-family: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+        .room-device-item:hover { border-color: #d71920; background: #293e4c; }
+        .room-device-arrow { color: #aebbc5; font-size: 17px; font-weight: 700; }
+        .room-device-icon {
+            width: 24px;
+            height: 24px;
+            display: grid;
+            place-items: center;
+            border-radius: 7px;
+            color: #ff8589;
+            background: #44272b;
+            font-size: 12px;
+        }
+        .room-device-copy { min-width: 0; }
+        .room-device-copy strong {
+            display: block;
+            overflow: hidden;
+            color: #f2f5f6;
+            font-size: 9px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .room-device-copy span { display: block; margin-top: 2px; color: var(--muted); font-size: 8px; }
+        .room-toggle {
+            min-width: 52px;
+            padding: 4px 6px;
+            border: 0;
+            border-radius: 8px;
+            color: white;
+            background: #405462;
+            font: 700 9px Segoe UI, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .room-toggle.on { background: #bd2930; }
+        .room-control-wrap { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 5px; }
+        .room-control-label { color: #d3dde2; font-size: 9px; white-space: nowrap; }
+        .room-range { width: 100%; accent-color: #e14147; }
+        .room-control-value { min-width: 34px; color: white; font-size: 9px; text-align: right; }
+        .sensor-badge { color: #d0dae0; font-size: 9px; font-weight: 700; }
+        .device {
+            min-height: 145px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: #293e4c;
+        }
+        .device-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 34px;
+        }
+        .device-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #44272b;
+            color: var(--blue);
+            font-size: 18px;
+        }
+        .switch {
+            width: 42px;
+            height: 24px;
+            border: 0;
+            border-radius: 12px;
+            background: #576670;
+            padding: 3px;
+            cursor: default;
+        }
+        .switch:before {
+            content: "";
+            display: block;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,.2);
+        }
+        .switch.on { background: var(--blue); }
+        .switch.on:before { margin-left: 18px; }
+        .device-name { color: white; font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+        .device-status { color: #e5edf2; font-size: 12px; }
+        @media (max-width: 920px) {
+            .app { grid-template-columns: 180px 1fr; }
+            .devices { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+            .main { padding: 18px; }
+            .floorplan { height: auto; }
+            .plan-room { padding: 3px; }
+        }
+        @media (max-width: 620px) {
+            .floorplan { height: auto; }
+            .room-device-list { grid-template-columns: 1fr; }
+            .floorplan-heading p { max-width: 310px; line-height: 1.4; }
+            .plan-room { padding: 3px; }
+            .room-symbol { font-size: 16px; }
+            .room-name { font-size: 10px; }
+            .room-reading { font-size: 9px; }
+        }
+        .app { display: flex; }
+        .sidebar { width: 230px; flex: 0 0 230px; }
+        .main { flex: 1 1 auto; width: 0; }
+        .brand { gap: 0; }
+        .brand-icon { display: flex; align-items: center; justify-content: center; margin-right: 11px; background: #d71920; }
+        .topbar { gap: 0; }
+        .search { width: 290px; max-width: 34%; margin-left: auto; border: 1px solid #40505c; }
+        .avatar { margin-left: 14px; }
+        .scenes { display: flex; gap: 0; }
+        .scene { width: 33.333%; margin-right: 10px; }
+        .scene:last-child { margin-right: 0; }
+        .simulation { display: flex; gap: 0; }
+        .simulation-status { flex: 1 1 auto; gap: 0; }
+        .simulation-dot { margin-right: 10px; }
+        .simulation .action-button { flex: 0 0 auto; margin-left: 14px; }
+        .cards { display: flex; gap: 0; }
+        .summary { flex: 1 1 50%; margin-right: 14px; }
+        .summary:last-child { margin-right: 0; }
+        .rooms { flex-wrap: wrap; gap: 0; }
+        .room { margin: 0 8px 8px 0; }
+        .devices { display: flex; flex-wrap: wrap; gap: 0; }
+        .device { width: calc(33.333% - 8px); margin: 0 12px 12px 0; }
+        .device:nth-child(3n) { margin-right: 0; }
+        .floorplan-heading { gap: 0; }
+        .floorplan-heading p { color: #aebbc5; }
+        .plan-area { margin-left: 10px; }
+        .floorplan { position: relative; display: block; }
+        .plan-room {
+            position: absolute;
+            margin: 0;
+            display: flex;
+        }
+        .room-topline { gap: 0; }
+        .room-symbol { margin-right: 4px; }
+        .room-readings { gap: 0; }
+        .room-reading { margin: 0; }
+        .plan-legend { gap: 0; }
+        .plan-live { gap: 0; }
+        .plan-live i { margin-right: 5px; }
+        .room-detail-heading { gap: 0; }
+        .room-detail-heading span { color: #aebbc5; }
+        .room-device-list { display: flex; flex-wrap: wrap; gap: 0; }
+        .room-device {
+            display: flex;
+            flex-wrap: wrap;
+            width: calc(50% - 5px);
+            margin: 0 10px 9px 0;
+            gap: 0;
+        }
+        .room-device:nth-child(2n) { margin-right: 0; }
+        .room-device-icon { display: flex; align-items: center; justify-content: center; margin-right: 8px; }
+        .room-device-copy { flex: 1 1 auto; width: 0; }
+        .room-toggle, .sensor-badge { margin-left: 8px; }
+        .room-control-wrap { display: flex; width: 100%; margin-top: 9px; gap: 0; }
+        .room-control-label { margin-right: 9px; }
+        .room-range { flex: 1 1 auto; width: 0; }
+        .room-control-value { margin-left: 8px; }
+        .device-icon, .detail-icon { display: flex; align-items: center; justify-content: center; }
+        .switch.on { background: #d71920; }
+        .modal { top: 0; right: 0; bottom: 0; left: 0; }
+        body, .main { color: #f1f4f6; }
+        .sidebar { border-right: 1px solid rgba(204,218,226,.14); }
+        .nav-button.active, .action-button.primary, .room.active { background: #d71920; color: white; }
+        .scene { background: #293e4c; color: white; }
+        .simulation, .room-detail-card { border: 1px solid #354957; }
+        .summary, .settings, .modal-card { border: 1px solid #354957; }
+        .detail-icon, .device-icon { color: #d71920; }
+        .detail-room, .eyebrow, .section-title span, .floorplan-heading p,
+        .room-detail-heading span, .room-device-copy span, .plan-legend { color: #aebbc5; }
+        .detail-status { color: #ff7378; }
+        .action-button.primary { background: #d71920; }
+        .empty-state { border: 1px dashed #53616b; }
+        .room-device-copy { min-width: 0; }
+        .sensor-badge { white-space: nowrap; }
+        .room-toggle:disabled { cursor: default; }
+        @media (max-width: 920px) {
+            .devices .device { width: calc(50% - 6px); margin-right: 12px; }
+            .devices .device:nth-child(2n) { margin-right: 0; }
+            .devices .device:nth-child(3n) { margin-right: 12px; }
+            .devices .device:nth-child(6n) { margin-right: 0; }
+            .sidebar { width: 180px; flex-basis: 180px; }
+        }
+        @media (max-width: 620px) {
+            .room-device { width: 100%; margin-right: 0; }
+            .room-detail-body { display: block; }
+            .room-mini { width: 100%; height: 120px; flex-basis: auto; margin-bottom: 14px; }
+            .main { padding: 18px; }
+            .floorplan-heading { align-items: flex-start; }
+        }
+        .app.room-mode .main { padding: 12px 16px; overflow-x: hidden; overflow-y: auto; }
+        .app.room-mode .topbar,
+        .app.room-mode #planSection,
+        .app.room-mode .floorplan-card,
+        .app.room-mode .simulation,
+        .app.room-mode .cards,
+        .app.room-mode .notice,
+        .app.room-mode #scenesSection,
+        .app.room-mode .scenes,
+        .app.room-mode #roomsSection,
+        .app.room-mode #roomFilters,
+        .app.room-mode #devices,
+        .app.room-mode #settingsSection { display: none !important; }
+        .app.room-mode .room-detail-card.room-detail-open {
+            height: auto;
+            margin: 0;
+            padding: 10px;
+            overflow: visible;
+        }
+        .app.room-mode .room-detail-heading { margin-bottom: 8px; }
+        .app.room-mode .room-detail-body { height: auto; gap: 10px; }
+        .app.room-mode .room-mini {
+            width: 112px;
+            height: 72px;
+            flex: 0 0 112px;
+            border-width: 1px;
+            border-radius: 8px;
+        }
+        .app.room-mode .room-mini-icon { margin-bottom: 3px; font-size: 16px; }
+        .app.room-mode .room-mini-name { max-width: 100px; font-size: 11px; }
+        .app.room-mode .room-detail-content { height: auto; overflow: visible; }
+        .app.room-mode .room-device-list {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-content: flex-start;
+            margin: 0 -2px;
+        }
+        .app.room-mode .room-device {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            text-align: left;
+            font-family: inherit;
+            color: inherit;
+            width: calc(100% - 4px);
+            max-width: 520px;
+            min-height: 0;
+            margin: 0 2px 4px;
+            padding: 4px 5px;
+            gap: 4px;
+            border-radius: 7px;
+        }
+        .app.room-mode .room-device-icon {
+            width: 20px;
+            height: 20px;
+            flex: 0 0 20px;
+            margin: 0;
+            border-radius: 5px;
+            font-size: 10px;
+        }
+        .app.room-mode .room-device-copy { flex: 1 1 70px; width: 0; }
+        .app.room-mode .room-device-copy strong { font-size: 9px; line-height: 1.1; }
+        .app.room-mode .room-device-copy span { margin-top: 1px; font-size: 8px; line-height: 1; }
+        .app.room-mode .room-toggle {
+            min-width: 46px;
+            margin: 0;
+            padding: 3px 4px;
+            font-size: 8px;
+        }
+        .app.room-mode .room-control-wrap {
+            display: flex;
+            width: 100%;
+            margin: 1px 0 0;
+            gap: 4px;
+        }
+        .app.room-mode .room-control-label { margin: 0; font-size: 8px; }
+        .app.room-mode .room-range { width: 100%; height: 12px; margin: 0; }
+        .app.room-mode .room-control-value { min-width: 30px; margin: 0; font-size: 8px; }
+        @media (max-width: 620px) {
+            .app.room-mode .room-detail-body { height: auto; }
+            .app.room-mode .room-detail-content { height: auto; overflow: visible; }
+            .app.room-mode .room-device { width: calc(100% - 4px); }
+        }
+        @media (max-width: 760px) {
+            html, body { width: 100%; height: 100%; overflow: hidden; }
+            .app { display: flex; flex-direction: column; width: 100%; height: 100vh; height: 100dvh; min-height: 0; }
+            .sidebar {
+                position: fixed;
+                z-index: 20;
+                right: 0;
+                bottom: 0;
+                left: 0;
+                display: flex;
+                align-items: stretch;
+                width: 100%;
+                height: auto;
+                max-height: none;
+                flex: 0 0 auto;
+                gap: 6px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 7px 9px calc(7px + env(safe-area-inset-bottom));
+                border: 0;
+                border-top: 1px solid #354957;
+                background: #18212a;
+                scrollbar-width: none;
+                touch-action: pan-x;
+            }
+            .sidebar::-webkit-scrollbar { display: none; }
+            .sidebar .brand { display: none; }
+            .nav-button {
+                display: flex;
+                width: auto;
+                min-width: max-content;
+                height: 48px;
+                flex: 0 0 auto;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 1px;
+                margin: 0;
+                padding: 4px 10px;
+                border-radius: 10px;
+                font-size: 10px;
+                text-align: center;
+            }
+            .nav-button span { width: auto; font-size: 15px; line-height: 17px; }
+            .main {
+                width: 100%;
+                height: 100%;
+                min-height: 0;
+                flex: 1 1 auto;
+                padding: 12px 12px calc(76px + env(safe-area-inset-bottom));
+                overflow-x: hidden;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .app.room-mode .main { padding: 8px 8px calc(74px + env(safe-area-inset-bottom)); }
+            .topbar { align-items: center; gap: 8px; margin-bottom: 14px; }
+            .eyebrow { font-size: 10px; }
+            .topbar h1 { font-size: 20px; white-space: nowrap; }
+            .search { width: 112px; max-width: 34%; height: 40px; padding: 0 8px; font-size: 16px; }
+            .avatar { width: 32px; height: 32px; margin-left: 0; font-size: 14px; line-height: 30px; }
+            .page-heading { align-items: flex-start; flex-wrap: wrap; }
+            .page-heading h2 { font-size: 19px; }
+            .page-heading p { line-height: 1.45; }
+            .page-badge { white-space: normal; }
+            .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .dash-card { min-width: 0; padding: 10px; }
+            .dash-card strong { font-size: 18px; }
+            .page-columns { flex-direction: column; gap: 10px; }
+            .control-panel { width: 100%; flex-basis: auto; padding: 11px; }
+            .connection-graph { min-height: 0; gap: 6px; padding: 9px; }
+            .connection-node { min-width: 76px; }
+            .cabinet-panel { padding: 10px; }
+            .cabinet-rack { overflow-x: auto; justify-content: flex-start; }
+            .cabinet-module { min-width: 58px; flex: 0 0 58px; }
+            .plc-card, .zone-card, .alarm-card { width: 100%; min-width: 0; flex-basis: 100%; }
+            .door-card { min-width: 0; }
+            .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .summary { min-width: 0; margin: 0; padding: 12px; }
+            .summary-value { font-size: 20px; }
+            .scenes { display: grid; grid-template-columns: 1fr; gap: 8px; }
+            .scene { width: 100%; min-height: 42px; margin: 0; }
+            .devices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+            .devices .device { width: auto; min-width: 0; min-height: 125px; margin: 0; }
+            .device-top { margin-bottom: 22px; }
+            .page-action-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+            .page-action-bar .action-button { max-width: 100%; margin: 0; }
+            .floorplan-heading { gap: 8px; }
+            .plan-legend { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .modal { z-index: 100; padding: 8px; }
+            .modal-card { max-height: calc(100dvh - 16px); padding: 12px; border-radius: 14px; }
+            .device-workspace { display: block; }
+            .device-visual-panel { overflow: hidden; padding: 9px; }
+            .device-controls-panel { min-width: 0; margin-top: 10px; padding: 10px; }
+            .component-table { min-width: 360px; }
+            .app.room-mode .room-detail-body { height: auto; }
+            .app.room-mode .room-detail-content { height: auto; overflow: visible; }
+        }
+        @media (max-width: 380px) {
+            .main { padding-right: 9px; padding-left: 9px; }
+            .search { width: 92px; }
+            .dash-grid { grid-template-columns: 1fr 1fr; }
+            .devices { grid-template-columns: 1fr; }
+        }
+    </style>
+    <script>
+        var rooms = [
+            { name: "Balkon", area: null, icon: "▥", slot: "balcony", plan: { left: 12.07, top: 26.05, width: 7.18, height: 3.30 }, furniture: "STREFA ZEWNĘTRZNA", devices: ["Jednostka zewnętrzna klimatyzacja", "Uziemienie Awaryjne U0", "Waterproof donica"] },
+            { name: "Salon", area: null, icon: "▦", slot: "living", plan: { left: 30.81, top: 21.31, width: 5.82, height: 3.30 }, furniture: "STREFA DZIENNA", devices: ["Telewizor", "Zestaw audio", "Lampa centralna", "Lampa dodatkowa", "Router", "iRobot", "Włącznik 1", "Ethernet", "Klamra WiFi", "Klimatyzacja", "Grzejnik", "Ogrzewanie podłogowe"] },
+            { name: "Łazienka", area: null, icon: "◈", slot: "bathroom", plan: { left: 53.29, top: 14.45, width: 8.92, height: 3.30 }, furniture: "PRYSZNIC", devices: ["Lampa", "Lustro LED", "Włącznik 1", "Kran", "Słuchawka prysznicowa", "Kabina prysznicowa", "Toaleta", "Grzejnik", "Ogrzewanie podłogowe", "Wentylator"] },
+            { name: "Kuchnia", area: null, icon: "▤", slot: "kitchen", plan: { left: 74.46, top: 14.78, width: 8.38, height: 3.30 }, furniture: "ANEKS KUCHENNY", devices: ["Kran kuchenny", "Płyta indukcyjna", "Okap", "Piekarnik", "Mikrofalówka chip", "Szafka whisky LED", "Włącznik 1", "Włącznik 2", "Lodówka", "Lampa centralna LED", "Lampa kuchenna zlew", "Zmywarka", "Pralka", "Express Jura", "Grzejnik", "Ogrzewanie podłogowe"] },
+            { name: "Korytarz", area: null, icon: "⇥", slot: "hallway", plan: { left: 53.60, top: 38.21, width: 8.64, height: 3.30 }, furniture: "WEJŚCIE", devices: ["Domofon", "Włącznik 1", "Lampa", "Ogrzewanie podłogowe", "Źródła", "Magazyn energii"] },
+            { name: "Sypialnia", area: null, icon: "▱", slot: "bedroom", plan: { left: 30.56, top: 63.81, width: 9.46, height: 3.30 }, furniture: "ŁÓŻKO", devices: ["Lampa", "Telewizor", "Włącznik 1", "Rotomaty wall", "Sejf EL", "Lampka moon", "Włącznik 2", "Grzejnik", "Ogrzewanie podłogowe", "Agregat"] },
+            { name: "Centralny pokój", area: null, icon: "▣", slot: "central", plan: { left: 74.78, top: 37.98, width: 9.86, height: 7.62 }, furniture: "STREFA CENTRALNA", devices: ["Komputer stacjonarny zasilanie powierzchowne", "Ethernet klamra", "Włącznik 1", "Lampa 1", "Sterownik PLC communicator", "Transformator DSS", "Antena sygnałowa LH", "Przewód sieciowy chip central", "Router", "Telewizor", "Lampa biurko", "Rotomat", "Zestaw audio", "Grzejnik", "Ogrzewanie podłogowe", "Grzyb awaryjny", "Security systems detect"] }
+        ];
+        var devices = [];
+        var selectedRoom = "Wszystkie";
+        var selectedPlanRoom = "Salon";
+        var selectedDeviceId = null;
+        var simulationTimer = null;
+        var simulationRunning = false;
+        var simulatedMinute = 34;
+        var plcControllers = [];
+        var plcLoopTimer = null;
+        var ventilationZones = [];
+        var ventilationRunning = false;
+        var alarmZones = [];
+        var alarmArmed = false;
+        var alarmTriggered = false;
+        var doorLocks = [];
+        var doorTemperature = 21.4;
+        var cabinetComponents = 1397;
+
+        function formatTime(minutes) {
+            var hour = 20 + Math.floor(minutes / 60);
+            var minute = minutes % 60;
+            if (hour >= 24) hour -= 24;
+            return (hour < 10 ? "0" : "") + hour + ":" + (minute < 10 ? "0" : "") + minute;
+        }
+
+        function addSimulationEvent(message) {
+            document.getElementById("simulationEvent").innerHTML = formatTime(simulatedMinute) + " · " + escapeHtml(message);
+        }
+
+        function toggleSimulation() {
+            if (simulationRunning) {
+                window.clearInterval(simulationTimer);
+                simulationTimer = null;
+                simulationRunning = false;
+                document.getElementById("simulationDot").className = "simulation-dot";
+                document.getElementById("simulationButton").innerHTML = "Uruchom symulację";
+                addSimulationEvent("Symulacja zatrzymana");
+                return;
+            }
+
+            simulationRunning = true;
+            document.getElementById("simulationDot").className = "simulation-dot running";
+            document.getElementById("simulationButton").innerHTML = "Pauza";
+            addSimulationEvent("Symulacja działa");
+            runSimulationStep();
+            simulationTimer = window.setInterval(runSimulationStep, 4000);
+        }
+
+        function runSimulationStep() {
+            simulatedMinute = (simulatedMinute + 8) % (24 * 60);
+            var thermostat = getRoomDevice("Salon", "thermostat");
+            if (thermostat) {
+                var target = Number(thermostat.value);
+                var drift = (Math.random() * 0.6 - 0.3);
+                thermostat.value = Math.round((target + drift) * 10) / 10;
+                if (thermostat.value < 20) thermostat.value = 20;
+                if (thermostat.value > 23) thermostat.value = 23;
+                document.getElementById("temperatureValue").innerHTML = thermostat.on ? Number(thermostat.value).toFixed(1) + "°" : "Wył.";
+            }
+
+            var activeLights = 0;
+            for (var i = 0; i < devices.length; i++) {
+                if (devices[i].type == "light") {
+                    if (devices[i].on) activeLights++;
+                    if (Math.random() > 0.86) {
+                        devices[i].on = !devices[i].on;
+                        addSimulationEvent(devices[i].name + (devices[i].on ? ": włączone" : ": wyłączone"));
+                    }
+                }
+            }
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+            if (selectedDeviceId !== null) renderDeviceDetail();
+            var currentEvent = document.getElementById("simulationEvent").innerHTML;
+            if (currentEvent.indexOf(": włączone") == -1 && currentEvent.indexOf(": wyłączone") == -1) {
+                addSimulationEvent("Układ domowy sprawdzony — wszystko działa");
+            }
+        }
+
+        function roomClick(room) {
+            selectedRoom = room;
+            if (room != "Wszystkie") {
+                selectedPlanRoom = room;
+                renderFloorPlan();
+                renderRoomDetail();
+            }
+            updateRoomButtons();
+            renderDevices();
+        }
+
+        function updateRoomButtons() {
+            var buttons = document.getElementsByClassName("room");
+            for (var i = 0; i < buttons.length; i++) {
+                var room = buttons[i].getAttribute("data-room");
+                buttons[i].className = room == selectedRoom ? "room active" : "room";
+            }
+        }
+
+        function getDevice(id) {
+            for (var i = 0; i < devices.length; i++) {
+                if (devices[i].id == id) return devices[i];
+            }
+            return null;
+        }
+
+        function getDeviceIcon(name, fallback) {
+            var n = name.toLowerCase();
+            if (n.indexOf("telewizor") != -1) return "▰";
+            if (n.indexOf("zestaw audio") != -1) return "♫";
+            if (n.indexOf("płyta indukcyj") != -1) return "▦";
+            if (n.indexOf("lodówka") != -1) return "▥";
+            if (n.indexOf("piekarnik") != -1) return "▣";
+            if (n.indexOf("mikrofal") != -1) return "▦";
+            if (n.indexOf("zmywarka") != -1 || n.indexOf("pralka") != -1) return "◉";
+            if (n.indexOf("express") != -1) return "☕";
+            if (n.indexOf("szafka whisky") != -1) return "◆";
+            if (n.indexOf("okap") != -1) return "⌁";
+            if (n.indexOf("wentylator") != -1) return "✣";
+            if (n.indexOf("agregat") != -1) return "⚡";
+            if (n.indexOf("komputer") != -1) return "▯";
+            if (n.indexOf("transformator") != -1) return "⊙";
+            if (n.indexOf("irobot") != -1) return "●";
+            if (n.indexOf("router") != -1) return "⌁";
+            if (n.indexOf("ethernet") != -1 || n.indexOf("wifi") != -1 || n.indexOf("przewód sieciowy") != -1) return "◉";
+            if (n.indexOf("domofon") != -1) return "◉";
+            if (n.indexOf("sejf") != -1) return "◆";
+            if (n.indexOf("rotomat") != -1) return "▤";
+            if (n.indexOf("klimatyz") != -1 || n.indexOf("grzejnik") != -1 || n.indexOf("ogrzewanie") != -1) return "°";
+            if (n.indexOf("kran") != -1 || n.indexOf("prysznic") != -1 || n.indexOf("kabina") != -1) return "◒";
+            if (n.indexOf("lustro") != -1) return "▯";
+            if (n.indexOf("lampa") != -1 || n.indexOf("lampka") != -1 || n.indexOf("led") != -1) return "☀";
+            if (n.indexOf("włącznik") != -1) return "◉";
+            if (n.indexOf("czujnik") != -1 || n.indexOf("security") != -1 || n.indexOf("awaryjn") != -1) return "◇";
+            return fallback || "◉";
+        }
+
+        function initializeDevices() {
+            devices = [];
+            var id = 1;
+            for (var i = 0; i < rooms.length; i++) {
+                for (var j = 0; j < rooms[i].devices.length; j++) {
+                    var name = rooms[i].devices[j];
+                    var lower = name.toLowerCase();
+                    var type = "switch";
+                    var icon = "◉";
+                    var value;
+                    var sensor = "";
+                    var on = id % 4 != 0;
+                    if (lower.indexOf("grzyb awaryjny") != -1 || lower.indexOf("security systems detect") != -1 ||
+                        lower.indexOf("uziemienie awaryjne") != -1 || lower == "źródła" || lower == "magazyn energii") {
+                        type = "sensor";
+                        icon = "◇";
+                        on = true;
+                        if (lower.indexOf("security systems") != -1) sensor = "System gotowy";
+                        else if (lower.indexOf("grzyb awaryjny") != -1) sensor = "Stan gotowości";
+                        else if (lower.indexOf("uziemienie") != -1) sensor = "Uziemienie sprawne";
+                        else if (lower.indexOf("magazyn") != -1) sensor = "Poziom naładowania 78%";
+                        else sensor = "Zasilanie dostępne";
+                    } else if (lower.indexOf("jednostka zewnętrzna") != -1) {
+                        type = "network";
+                        icon = "◉";
+                    } else if (lower.indexOf("klimatyzacja") != -1 || lower.indexOf("grzejnik") != -1 || lower.indexOf("ogrzewanie podłogowe") != -1) {
+                        type = "thermostat";
+                        icon = "°";
+                        value = rooms[i].name == "Salon" ? 21.5 : 20;
+                        on = true;
+                    } else if (lower.indexOf("rotomat") != -1) {
+                        type = "blind";
+                        icon = "▤";
+                        value = id % 2 == 0 ? 45 : 0;
+                        on = value > 0;
+                    } else if (lower.indexOf("lampa") != -1 || lower.indexOf("lampka") != -1 || lower.indexOf("led") != -1) {
+                        type = "light";
+                        icon = "☀";
+                        value = 72;
+                        on = id % 3 != 0;
+                    } else if (lower.indexOf("zestaw audio") != -1) {
+                        type = "speaker";
+                        icon = "♫";
+                        value = 45;
+                    } else if (lower.indexOf("sejf") != -1) {
+                        type = "lock";
+                        icon = "◆";
+                    } else if (lower.indexOf("router") != -1 || lower.indexOf("ethernet") != -1 || lower.indexOf("wifi") != -1 ||
+                        lower.indexOf("plc communicator") != -1 || lower.indexOf("przewód sieciowy") != -1 ||
+                        lower.indexOf("antena sygnałowa") != -1) {
+                        type = "network";
+                        icon = "◉";
+                    }
+                    icon = getDeviceIcon(name, icon);
+                    devices.push({ id: id, name: name, room: rooms[i].name, icon: icon, type: type, value: value, on: on, sensor: sensor, sim: null });
+                    id++;
+                }
+            }
+        }
+
+        function getStatus(device) {
+            if (device.type == "sensor") return device.sensor == "Wilgotność" ? "Wilgotność " + device.value + "%" : device.sensor;
+            if (device.type == "blind") return Math.round(device.value) + "% otwarcia";
+            if (device.type == "network") return device.on ? "Połączono" : "Rozłączono";
+            if (device.type == "lock") return device.on ? "Zamknięty" : "Otwarty";
+            if (!device.on) return "Wyłączone";
+            if (device.type == "light") return device.value + "% jasności";
+            if (device.type == "thermostat") return Number(device.value).toFixed(1) + " °C";
+            if (device.type == "outlet") return "Zasilanie włączone";
+            if (device.type == "speaker") return device.value + "% głośności";
+            return "Włączone";
+        }
+
+        function getDeviceCategory(device) {
+            var name = device.name.toLowerCase();
+            if (name.indexOf("telewizor") != -1) return "tv";
+            if (name.indexOf("zestaw audio") != -1) return "audio";
+            if (name.indexOf("router") != -1) return "router";
+            if (name.indexOf("irobot") != -1) return "vacuum";
+            if (name.indexOf("szafka whisky") != -1 ||
+                name.indexOf("płyta") != -1 || name.indexOf("piekarnik") != -1 || name.indexOf("mikrofal") != -1 ||
+                name.indexOf("okap") != -1 || name.indexOf("zmywarka") != -1 || name.indexOf("pralka") != -1 ||
+                name.indexOf("lodówka") != -1 || name.indexOf("express jura") != -1) return "appliance";
+            if (name.indexOf("lampa") != -1 || name.indexOf("lampka") != -1 || name.indexOf("led") != -1) return "light";
+            if (device.type == "thermostat" || name.indexOf("klimatyzacja") != -1) return "climate";
+            if (device.type == "blind") return "shade";
+            if (device.type == "sensor") return "sensor";
+            if (device.type == "lock" || name.indexOf("sejf") != -1) return "lock";
+            if (name.indexOf("domofon") != -1) return "intercom";
+            if (name.indexOf("wentylator") != -1) return "fan";
+            if (name.indexOf("agregat") != -1) return "generator";
+            if (name.indexOf("komputer") != -1) return "computer";
+            if (name.indexOf("transformator") != -1) return "transformer";
+            if (name.indexOf("kran") != -1 || name.indexOf("prysznic") != -1 || name.indexOf("kabina") != -1 ||
+                name.indexOf("toaleta") != -1 || name.indexOf("waterproof") != -1 || name.indexOf("donica") != -1) return "water";
+            if (name.indexOf("płyta") != -1 || name.indexOf("piekarnik") != -1 || name.indexOf("mikrofal") != -1 ||
+                name.indexOf("okap") != -1 || name.indexOf("zmywarka") != -1 || name.indexOf("pralka") != -1 ||
+                name.indexOf("lodówka") != -1 || name.indexOf("express jura") != -1) return "appliance";
+            if (device.type == "network") return "network";
+            if (name.indexOf("włącznik") != -1) return "switch";
+            return "general";
+        }
+
+        function ensureDeviceSimulation(device) {
+            if (device.sim) return device.sim;
+            var speed = 197 + ((device.id * 237) % 2589) / 10;
+            device.sim = {
+                screen: device.on ? "HDMI 1" : "off",
+                app: "",
+                input: "HDMI 1",
+                brightness: 82,
+                volume: device.value || 45,
+                muted: false,
+                frequency: 98.5,
+                bass: 4,
+                treble: 2,
+                audioMode: "Surround",
+                speed: Math.round(speed * 10) / 10,
+                ip: "192.168.1." + (100 + device.id),
+                refreshCount: 0,
+                battery: 84,
+                dust: 23,
+                progress: 0,
+                cleaning: false,
+                docked: true,
+                cleanMode: "Auto",
+                level: 65,
+                doorOpen: false,
+                scene: "Jasne",
+                mode: "Auto",
+                flow: 65,
+                temperature: 22,
+                running: false,
+                statusIndex: 0,
+                feedback: ""
+            };
+            if (device.type == "light" && typeof device.value == "number") device.sim.brightness = device.value;
+            return device.sim;
+        }
+
+        function setDeviceFeature(name, value) {
+            var device = getDevice(selectedDeviceId);
+            if (!device) return;
+            var sim = ensureDeviceSimulation(device);
+            if (name == "mode" && getDeviceCategory(device) == "shade") {
+                sim.mode = value;
+                device.value = value == "Góra" ? 100 : 0;
+                device.on = device.value > 0;
+                if (device.on) device.lastValue = device.value;
+            } else {
+                sim[name] = name == "brightness" || name == "speed" || name == "level" ? Number(value) : value;
+            }
+            renderDeviceDetail();
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+        }
+
+        function deviceAction(action) {
+            var device = getDevice(selectedDeviceId);
+            if (!device) return;
+            var sim = ensureDeviceSimulation(device);
+            var category = getDeviceCategory(device);
+            var feedback = "";
+
+            if (action == "tv-power" || action == "audio-power") {
+                toggleDevice(device.id);
+                device = getDevice(selectedDeviceId);
+                sim = ensureDeviceSimulation(device);
+                if (category == "tv") sim.screen = device.on ? sim.input : "off";
+            } else if (action == "tv-netflix") {
+                device.on = true;
+                sim.app = "Netflix";
+                sim.screen = "NETFLIX";
+                feedback = "Uruchomiono Netflix w symulacji telewizora.";
+            } else if (action == "tv-home") {
+                device.on = true;
+                sim.app = "";
+                sim.screen = "webOS";
+            } else if (action == "tv-input") {
+                sim.input = sim.input == "HDMI 1" ? "HDMI 2" : (sim.input == "HDMI 2" ? "TV" : "HDMI 1");
+                sim.screen = sim.input;
+                sim.app = "";
+            } else if (action == "tv-play") {
+                sim.app = sim.app == "Odtwarzanie" ? "Pauza" : "Odtwarzanie";
+                sim.screen = sim.app;
+            } else if (action == "tv-volume-up" || action == "tv-volume-down") {
+                sim.volume = Math.max(0, Math.min(100, sim.volume + (action == "tv-volume-up" ? 5 : -5)));
+                feedback = "Głośność TV: " + sim.volume + "%";
+            } else if (action == "audio-mute") {
+                sim.muted = !sim.muted;
+                feedback = sim.muted ? "Dźwięk wyciszony." : "Dźwięk włączony.";
+            } else if (action == "audio-source") {
+                sim.input = sim.input == "TV" ? "Bluetooth" : (sim.input == "Bluetooth" ? "AUX" : "TV");
+            } else if (action == "audio-mode") {
+                sim.audioMode = sim.audioMode == "Surround" ? "Cinema DSP" : (sim.audioMode == "Cinema DSP" ? "Stereo" : "Surround");
+            } else if (action == "audio-bass-up" || action == "audio-bass-down") {
+                sim.bass = Math.max(-10, Math.min(10, sim.bass + (action == "audio-bass-up" ? 1 : -1)));
+            } else if (action == "audio-tune-up" || action == "audio-tune-down") {
+                sim.frequency = Math.max(87.5, Math.min(108, Math.round((sim.frequency + (action == "audio-tune-up" ? 0.1 : -0.1)) * 10) / 10));
+                sim.input = "FM";
+            } else if (action == "light-fade") {
+                if (device.sim.fadeTimer) window.clearInterval(device.sim.fadeTimer);
+                if (!device.on || device.value <= 0) {
+                    feedback = "Włącz światło, aby uruchomić płynne wygaszanie.";
+                } else {
+                    feedback = "Światło będzie powoli wygaszane.";
+                    sim.fadeTimer = window.setInterval(function () {
+                        device.value = Math.max(0, Number(device.value) - 4);
+                        device.sim.brightness = device.value;
+                        if (device.value <= 0) {
+                            device.on = false;
+                            window.clearInterval(device.sim.fadeTimer);
+                            device.sim.fadeTimer = null;
+                        }
+                        renderDevices();
+                        updateActiveCount();
+                        renderFloorPlan();
+                        renderRoomDetail();
+                        if (selectedDeviceId == device.id) renderDeviceDetail();
+                    }, 180);
+                }
+            } else if (action.indexOf("light-scene-") == 0) {
+                sim.scene = action.substring(12);
+                var sceneBrightness = sim.scene == "Noc" ? 12 : (sim.scene == "Relaks" ? 38 : (sim.scene == "Czytanie" ? 82 : 100));
+                device.value = sceneBrightness;
+                sim.brightness = sceneBrightness;
+                device.on = sceneBrightness > 0;
+            } else if (action == "router-refresh") {
+                sim.refreshCount++;
+                sim.ip = "192.168.1." + (100 + ((device.id * 13 + sim.refreshCount * 7) % 150));
+                sim.speed = Math.round((197 + ((device.id * 237 + sim.refreshCount * 311) % 2589) / 10) * 10) / 10;
+                feedback = "Dane sieci odświeżone (symulacja).";
+            } else if (action == "vacuum-start") {
+                if (sim.cleaning) {
+                    sim.cleaning = false;
+                    if (sim.cleanTimer) window.clearInterval(sim.cleanTimer);
+                    sim.cleanTimer = null;
+                    feedback = "Sprzątanie wstrzymane.";
+                } else {
+                    sim.cleaning = true;
+                    sim.docked = false;
+                    device.on = true;
+                    feedback = "Robot rozpoczął sprzątanie.";
+                    sim.cleanTimer = window.setInterval(function () {
+                        sim.progress = Math.min(100, sim.progress + 4);
+                        sim.dust = Math.min(100, sim.dust + 2);
+                        sim.battery = Math.max(0, sim.battery - 1);
+                        if (sim.progress >= 100 || sim.battery <= 0) {
+                            sim.cleaning = false;
+                            device.on = false;
+                            window.clearInterval(sim.cleanTimer);
+                            sim.cleanTimer = null;
+                        }
+                        renderDevices();
+                        renderDeviceDetail();
+                    }, 1200);
+                }
+            } else if (action == "vacuum-dock") {
+                sim.cleaning = false;
+                sim.docked = true;
+                device.on = false;
+                if (sim.cleanTimer) window.clearInterval(sim.cleanTimer);
+                sim.cleanTimer = null;
+                feedback = "Robot wrócił do stacji dokującej.";
+            } else if (action == "vacuum-empty") {
+                sim.dust = 0;
+                feedback = "Pojemnik na zabrudzenia został opróżniony.";
+            } else if (action == "vacuum-mode") {
+                sim.cleanMode = sim.cleanMode == "Auto" ? "Cichy" : (sim.cleanMode == "Cichy" ? "Maksymalny" : "Auto");
+            } else if (action == "mode-cycle") {
+                sim.mode = sim.mode == "Auto" ? "Eco" : (sim.mode == "Eco" ? "Boost" : "Auto");
+            } else if (action == "intercom-answer") {
+                feedback = "Połączenie z domofonem odebrane.";
+            } else if (action == "intercom-door") {
+                sim.doorOpen = !sim.doorOpen;
+                feedback = sim.doorOpen ? "Drzwi otwarte w symulacji." : "Drzwi zamknięte.";
+            } else if (action == "sensor-refresh") {
+                device.value = Math.round(Math.random() * 100);
+                device.sensor = "Odczyt: " + device.value + "%";
+                feedback = "Odczyt czujnika zaktualizowany.";
+            } else if (action == "water-flow-up" || action == "water-flow-down") {
+                sim.flow = Math.max(0, Math.min(100, sim.flow + (action == "water-flow-up" ? 10 : -10)));
+            } else if (action == "water-temp-up" || action == "water-temp-down") {
+                sim.temperature = Math.max(10, Math.min(60, sim.temperature + (action == "water-temp-up" ? 1 : -1)));
+            } else if (action == "appliance-mode") {
+                sim.mode = sim.mode == "Auto" ? "Eco" : (sim.mode == "Eco" ? "Intensywny" : "Auto");
+            } else if (action == "appliance-run") {
+                sim.running = !sim.running;
+                device.on = sim.running;
+                feedback = sim.running ? "Program został uruchomiony w symulacji." : "Program został zatrzymany.";
+            } else if (action == "network-restart") {
+                device.on = true;
+                feedback = "Urządzenie sieciowe uruchomione ponownie.";
+            } else if (action == "lock-toggle") {
+                device.on = !device.on;
+            }
+
+            sim.feedback = feedback;
+            renderDeviceDetail();
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+        }
+
+        function toggleDevice(id) {
+            var device = getDevice(id);
+            if (!device) return;
+            if (device.type == "blind") {
+                if (device.value > 0) {
+                    device.lastValue = device.value;
+                    device.value = 0;
+                    device.on = false;
+                } else {
+                    device.value = device.lastValue || 100;
+                    device.on = true;
+                }
+            } else {
+                device.on = !device.on;
+            }
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+            if (selectedDeviceId == id) renderDeviceDetail();
+        }
+
+        function updateActiveCount() {
+            var count = 0;
+            for (var i = 0; i < devices.length; i++) {
+                if (devices[i].on && devices[i].type != "sensor") count++;
+            }
+            document.getElementById("activeCount").innerHTML = count + " aktywnych";
+            var thermostat = getRoomDevice("Salon", "thermostat");
+            if (thermostat) {
+                document.getElementById("temperatureValue").innerHTML =
+                    thermostat.on ? Number(thermostat.value).toFixed(1) + "°" : "Wył.";
+            }
+            renderHomeDashboard();
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function renderDevices() {
+            var html = "";
+            var search = document.getElementById("deviceSearch").value.toLowerCase();
+            for (var i = 0; i < devices.length; i++) {
+                var device = devices[i];
+                if (selectedRoom != "Wszystkie" && device.room != selectedRoom) continue;
+                if (search && device.name.toLowerCase().indexOf(search) == -1 && device.room.toLowerCase().indexOf(search) == -1) continue;
+                var deviceAction = device.type == "sensor"
+                    ? '<span class="sensor-badge">PODGLĄD</span>'
+                    : '<button class="switch ' + (device.on ? "on" : "") + '" aria-label="Przełącz ' + escapeHtml(device.name) + '" onclick="toggleDevice(' + device.id + ');event.cancelBubble=true;"></button>';
+                html += '<div class="device" onclick="openDevice(' + device.id + ')">' +
+                    '<div class="device-top">' +
+                    '<div class="device-icon">' + escapeHtml(device.icon) + '</div>' +
+                    deviceAction +
+                    '</div>' +
+                    '<div class="device-name">' + escapeHtml(device.name) + '</div>' +
+                    '<div class="device-status">' + escapeHtml(getStatus(device)) + '</div>' +
+                    '</div>';
+            }
+            document.getElementById("devices").innerHTML = html || '<div class="empty-state">Nie znaleziono urządzeń. Zmień pokój albo wyszukiwaną nazwę.</div>';
+        }
+
+        function getRoomDevice(roomName, type) {
+            for (var i = 0; i < devices.length; i++) {
+                if (devices[i].room == roomName && devices[i].type == type) return devices[i];
+            }
+            return null;
+        }
+
+        function renderFloorPlan() {
+            var html = "";
+            for (var i = 0; i < rooms.length; i++) {
+                var room = rooms[i];
+                var position = room.plan;
+                var light = getRoomDevice(room.name, "light");
+                var thermostat = getRoomDevice(room.name, "thermostat");
+                var areaLabel = room.area ? room.area + " m²" : "";
+                var lightReading = light
+                    ? '<span class="room-reading" title="' + (light.on ? "Światło włączone" : "Światło wyłączone") + '"><i class="light-dot ' + (light.on ? "on" : "") + '">●</i></span>'
+                    : "";
+                var temperatureReading = thermostat
+                    ? '<span class="room-reading" title="Temperatura">' + (thermostat.on ? Number(thermostat.value).toFixed(1) + "°C" : "Wył.") + '</span>'
+                    : "";
+                html += '<button type="button" class="plan-room plan-' + room.slot + (room.name == selectedPlanRoom ? " selected" : "") +
+                    '" style="left:' + position.left + '%;top:' + position.top + '%;width:' + position.width + '%;height:' + position.height + '%;"' +
+                    ' title="' + escapeHtml(room.name) + '" aria-label="Otwórz pomieszczenie: ' + escapeHtml(room.name) + '"' +
+                    ' aria-pressed="' + (room.name == selectedPlanRoom ? "true" : "false") + '" onclick="selectPlanRoom(\'' + escapeHtml(room.name) + '\')">' +
+                    '<span class="room-chip"><span class="room-topline"><span class="room-symbol">' + escapeHtml(room.icon) + '</span>' +
+                    '<span><span class="room-name">' + (room.name == "Centralny pokój" ? "centralny<br>pokój" : escapeHtml(room.name)) + '</span><span class="room-area">' + areaLabel + '</span></span></span>' +
+                    '<span class="room-furniture" aria-hidden="true">' + escapeHtml(room.furniture) + '</span>' +
+                    '<span class="room-readings">' + lightReading + temperatureReading + '</span></span></button>';
+            }
+            document.getElementById("floorplanCanvas").innerHTML = html;
+        }
+
+        function selectPlanRoom(roomName) {
+            selectedPlanRoom = roomName;
+            selectedRoom = roomName;
+            updateRoomButtons();
+            renderFloorPlan();
+            renderRoomDetail();
+            renderDevices();
+            document.getElementsByClassName("app")[0].className = "app room-mode";
+            var detail = document.getElementById("roomDetail");
+            detail.className = "room-detail-card room-detail-open";
+            detail.style.display = "block";
+            document.getElementsByClassName("main")[0].scrollTop = 0;
+        }
+
+        function renderRoomDetail() {
+            var room = null;
+            for (var i = 0; i < rooms.length; i++) {
+                if (rooms[i].name == selectedPlanRoom) room = rooms[i];
+            }
+            if (!room) return;
+            var areaLabel = room.area ? room.area + " m² · " : "";
+            var miniName = room.name == "Centralny pokój" ? "centralny<br>pokój" : escapeHtml(room.name);
+            var html = '<div class="room-detail-heading"><h3>' + escapeHtml(room.name) +
+                '</h3><span>' + areaLabel + 'lista urządzeń · wybierz, aby sterować</span></div>' +
+                '<div class="room-detail-body"><div class="room-mini"><div><span class="room-mini-icon">' + escapeHtml(room.icon) +
+                '</span><span class="room-mini-name">' + miniName + '</span></div></div>' +
+                '<div class="room-detail-content"><div class="room-device-list">';
+            var count = 0;
+            for (var j = 0; j < devices.length; j++) {
+                var device = devices[j];
+                if (device.room != room.name) continue;
+                count++;
+                html += '<button type="button" class="room-device room-device-item" onclick="openDevice(' + device.id + ')">' +
+                    '<span class="room-device-icon">' + escapeHtml(device.icon) + '</span>' +
+                    '<span class="room-device-copy"><strong>' + escapeHtml(device.name) + '</strong><span>' + escapeHtml(getStatus(device)) + '</span></span>' +
+                    '<span class="room-device-arrow" aria-hidden="true">›</span></button>';
+            }
+            html += '</div></div></div>';
+            if (!count) html += '<div class="empty-state">Brak urządzeń w tej strefie.</div>';
+            document.getElementById("roomDetail").innerHTML = html;
+        }
+
+        function setRoomDeviceValue(id, value) {
+            var device = getDevice(id);
+            if (!device) return;
+            device.value = Number(value);
+            if (device.type == "blind") {
+                device.on = device.value > 0;
+                if (device.on) device.lastValue = device.value;
+            }
+            var valueLabel = document.getElementById("roomValue" + id);
+            if (valueLabel) valueLabel.innerHTML = device.type == "thermostat" ? Number(device.value).toFixed(1) + " °C" : Math.round(device.value) + "%";
+            var statusLabel = document.getElementById("roomStatus" + id);
+            if (statusLabel) statusLabel.innerHTML = escapeHtml(getStatus(device));
+            var toggle = document.getElementById("roomToggle" + id);
+            if (toggle) {
+                toggle.className = "room-toggle " + (device.on ? "on" : "");
+                toggle.innerHTML = device.on ? "Włączone" : "Wyłączone";
+            }
+            renderFloorPlan();
+            renderDevices();
+            updateActiveCount();
+            if (selectedDeviceId == id) renderDeviceDetail();
+        }
+
+        function sceneClick(scene) {
+            var i;
+            if (scene == "Powrót do domu") {
+                for (i = 0; i < devices.length; i++) {
+                    if (devices[i].type == "light") devices[i].on = true;
+                    if (devices[i].type == "blind") {
+                        devices[i].value = devices[i].lastValue || devices[i].value || 100;
+                        devices[i].lastValue = devices[i].value;
+                        devices[i].on = true;
+                    }
+                    if (devices[i].type == "thermostat") {
+                        devices[i].on = true;
+                        devices[i].value = 21.5;
+                    }
+                }
+            } else if (scene == "Dobranoc") {
+                for (i = 0; i < devices.length; i++) {
+                    if (devices[i].type == "light") devices[i].on = false;
+                    if (devices[i].type == "blind") {
+                        if (devices[i].value > 0) devices[i].lastValue = devices[i].value;
+                        devices[i].value = 0;
+                        devices[i].on = false;
+                    }
+                    if (devices[i].type == "thermostat") {
+                        devices[i].on = true;
+                        devices[i].value = 18;
+                    }
+                }
+            } else if (scene == "Poza domem") {
+                for (i = 0; i < devices.length; i++) {
+                    if (devices[i].type == "light" || devices[i].type == "speaker" || devices[i].type == "outlet") devices[i].on = false;
+                    if (devices[i].type == "blind") {
+                        if (devices[i].value > 0) devices[i].lastValue = devices[i].value;
+                        devices[i].value = 0;
+                        devices[i].on = false;
+                    }
+                }
+            }
+            document.getElementById("notice").innerHTML = "Włączono scenę: <strong>" + escapeHtml(scene) + "</strong>";
+            document.getElementById("notice").style.display = "block";
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+            if (selectedDeviceId !== null) renderDeviceDetail();
+        }
+
+        function setAllLights(turnOn) {
+            for (var i = 0; i < devices.length; i++) {
+                if (devices[i].type == "light") devices[i].on = turnOn;
+            }
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+            if (selectedDeviceId !== null) renderDeviceDetail();
+        }
+
+        function openDevice(id) {
+            selectedDeviceId = id;
+            renderDeviceDetail();
+            document.getElementById("deviceModal").className = "modal open";
+        }
+
+        function closeDevice() {
+            document.getElementById("deviceModal").className = "modal";
+            selectedDeviceId = null;
+        }
+
+        function renderDeviceVisual(device, category, sim) {
+            if (category == "tv") {
+                var tvContent = !device.on ? "WYŁĄCZONY" : (sim.screen == "NETFLIX" ? '<span class="netflix-mark">NETFLIX</span>' : escapeHtml(sim.screen));
+                var tvClass = device.on ? "tv-screen" : "tv-screen off";
+                return '<div class="tv-setup"><div class="tv-side">' +
+                    '<div class="tv-frame"><div class="' + tvClass + '" style="opacity:' + (device.on ? Math.max(.25, sim.brightness / 100) : 1) + '">' +
+                    '<div class="tv-screen-content"><strong>' + tvContent + '</strong>' +
+                    '<span>' + (device.on ? escapeHtml(sim.app || "LG OLED · 65 cali · 4K UHD") : "Dotknij przycisku zasilania na pilocie") + '</span></div></div></div>' +
+                    '<div class="tv-stand"></div><div class="tv-brand">LG OLED evo · 65″ · symulowany ekran</div></div>' +
+                    '<div class="remote"><div class="remote-brand">LG MAGIC REMOTE</div>' +
+                    '<button class="remote-key" onclick="deviceAction(\'tv-power\')">⏻</button><button class="remote-key" onclick="deviceAction(\'tv-home\')">⌂</button>' +
+                    '<button class="remote-key netflix" onclick="deviceAction(\'tv-netflix\')">N</button>' +
+                    '<div><button class="remote-key" onclick="deviceAction(\'tv-input\')">INPUT</button></div>' +
+                    '<div><button class="remote-key" onclick="deviceAction(\'tv-volume-up\')">VOL+</button><button class="remote-key" onclick="deviceAction(\'tv-play\')">▶</button></div>' +
+                    '<div><button class="remote-key" onclick="deviceAction(\'tv-volume-down\')">VOL−</button><button class="remote-key" onclick="deviceAction(\'tv-input\')">CH</button></div>' +
+                    '<div><button class="remote-key" onclick="deviceAction(\'tv-home\')">MENU</button><button class="remote-key" onclick="deviceAction(\'tv-play\')">Ⅱ</button></div></div></div>';
+            }
+            if (category == "audio") {
+                return '<div class="audio-center"><i class="speaker-cone"></i><i class="speaker-cone"></i><i class="speaker-cone"></i></div>' +
+                    '<div class="audio-layout"><div class="audio-sub">SUBWOOFER</div><div class="audio-speaker"><i class="speaker-cone"></i><i class="speaker-cone"></i></div>' +
+                    '<div class="audio-speaker small"><i class="speaker-cone"></i></div><div class="audio-receiver">YAMAHA<br>' +
+                    (device.on ? "VOL " + Math.round(Number(device.value || 0)) : "STANDBY") + '<span>' + escapeHtml(sim.input) + " · " + escapeHtml(sim.audioMode) + '</span></div>' +
+                    '<div class="audio-speaker small"><i class="speaker-cone"></i></div><div class="audio-speaker"><i class="speaker-cone"></i><i class="speaker-cone"></i></div>' +
+                    '<div class="audio-sub">SURROUND</div></div><div class="tv-brand">Układ 5.1 · symulowany zestaw Yamaha</div>' +
+                    '<div class="remote"><div class="remote-brand">YAMAHA AVR REMOTE</div>' +
+                    '<button class="remote-key" onclick="deviceAction(\'audio-power\')">⏻</button><button class="remote-key" onclick="deviceAction(\'audio-mute\')">MUTE</button>' +
+                    '<div><button class="remote-key" onclick="deviceAction(\'audio-tune-down\')">TUNE−</button><button class="remote-key" onclick="deviceAction(\'audio-tune-up\')">TUNE+</button></div>' +
+                    '<div><button class="remote-key" onclick="deviceAction(\'audio-bass-down\')">BASS−</button><button class="remote-key" onclick="deviceAction(\'audio-bass-up\')">BASS+</button></div>' +
+                    '<button class="remote-key" onclick="deviceAction(\'audio-mode\')">DSP</button><button class="remote-key" onclick="deviceAction(\'audio-source\')">INPUT</button></div>';
+            }
+            if (category == "light") {
+                if (device.name.toLowerCase().indexOf("lustro") != -1) {
+                    return '<div class="mirror-visual" style="opacity:' + (device.on ? 1 : .55) + ';box-shadow:' +
+                        (device.on ? '0 12px 22px rgba(0,0,0,.35),0 0 20px rgba(185,242,215,.25)' : '0 12px 22px rgba(0,0,0,.35)') +
+                        '"><div class="mirror-led" style="opacity:' + (device.on ? 1 : .08) + '"></div><div class="mirror-shine"></div></div>' +
+                        '<div class="tv-brand">Lustro LED · ' + (device.on ? "podświetlenie aktywne" : "podświetlenie wyłączone") + '</div>';
+                }
+                var bulbs = "";
+                if (device.name.toLowerCase().indexOf("dodatkowa") != -1) {
+                    for (var b = 0; b < 5; b++) bulbs += '<span class="light-bulb"></span>';
+                }
+                return '<div class="light-visual ' + (device.name.toLowerCase().indexOf("centralna") != -1 ? "double" : "") +
+                    '" style="opacity:' + (device.on ? Math.max(.2, Number(device.value || 0) / 100) : .18) + '">' +
+                    '<div class="light-bulbs">' + bulbs + '</div></div><div class="tv-brand">' +
+                    (device.name.toLowerCase().indexOf("dodatkowa") != -1 ? "Oprawa okrągła · 5 źródeł światła" : "Oprawa okrągła · podwójny pierścień") + '</div>';
+            }
+            if (category == "router") {
+                var chart = "";
+                for (var c = 0; c < 16; c++) {
+                    var height = 12 + ((c * 17 + device.id * 11 + sim.refreshCount * 13) % 56);
+                    chart += '<span class="router-bar" style="height:' + height + 'px"></span>';
+                }
+                return '<div class="router-visual"><i class="router-antenna left"></i><i class="router-antenna right"></i><div class="router-lights">● ● ● ●</div></div>' +
+                    '<div class="device-stat-row"><div class="device-stat"><span>Adres IP</span><strong>' + escapeHtml(sim.ip) + '</strong></div>' +
+                    '<div class="device-stat"><span>Przepustowość demo</span><strong>' + Number(sim.speed).toFixed(1) + ' G</strong></div></div>' +
+                    '<div class="router-chart">' + chart + '</div><div class="tv-brand">Ruch sieciowy · wykres symulacyjny</div>';
+            }
+            if (category == "vacuum") {
+                return '<div class="vacuum-visual">' + (sim.cleaning ? "SPRZĄTAM" : (sim.docked ? "iRobot" : "PAUZA")) + '</div>' +
+                    '<div class="device-stat-row"><div class="device-stat"><span>Bateria</span><strong>' + sim.battery + '%</strong></div>' +
+                    '<div class="device-stat"><span>Pojemnik na brud</span><strong>' + sim.dust + '%</strong></div>' +
+                    '<div class="device-stat"><span>Postęp cyklu</span><strong>' + sim.progress + '%</strong></div></div>';
+            }
+            if (category == "climate") {
+                return '<div class="climate-visual" style="border-color:' + (device.on ? '#58b99a' : '#536772') + '">' +
+                    '<strong>' + Number(device.value || 20).toFixed(1) + '°</strong><span>' + (device.on ? escapeHtml(sim.mode) : "WYŁĄCZONO") + '</span></div>' +
+                    '<div class="tv-brand">Termostat · ' + escapeHtml(device.name) + '</div>';
+            }
+            if (category == "shade") {
+                var openPercent = Math.max(0, Math.min(100, Number(device.value || 0)));
+                var slats = "";
+                for (var s = 0; s < 16; s++) slats += '<div class="shade-slat"></div>';
+                return '<div class="shade-visual"><div class="shade-slat-list">' + slats + '</div>' +
+                    '<div class="shade-screen" style="height:' + (100 - openPercent) + '%"></div></div>' +
+                    '<div class="tv-brand">Pozycja rolety: ' + openPercent + '%</div>';
+            }
+            if (category == "sensor") {
+                var sensorValue = typeof device.value == "number" ? device.value : 50;
+                var angle = -90 + (sensorValue * 1.8);
+                return '<div class="sensor-visual"><div class="sensor-needle" style="transform:rotate(' + angle + 'deg)"></div>' +
+                    '<div class="sensor-value">' + escapeHtml(device.sensor || sensorValue + "%") + '</div></div>' +
+                    '<div class="tv-brand">Czujnik · aktualny odczyt</div>';
+            }
+            if (category == "lock") {
+                return '<div class="lock-visual"><div class="lock-wheel">' + (device.on ? "◆" : "◇") + '</div>' +
+                    '<div class="lock-state">' + (device.on ? "ZAMEK ZAMKNIĘTY" : "ZAMEK ODBLOKOWANY") + '</div></div>' +
+                    '<div class="tv-brand">' + escapeHtml(device.name) + ' · stan mechaniczny</div>';
+            }
+            if (category == "water") {
+                if (device.name.toLowerCase().indexOf("kran") != -1) {
+                    return '<div class="tap-visual"><div class="tap-sink"></div><div class="tap-spout"></div>' +
+                        (device.on ? '<div class="tap-stream"></div>' : '') + '</div>' +
+                        '<div class="device-stat-row"><div class="device-stat"><span>Przepływ</span><strong>' + sim.flow + '%</strong></div>' +
+                        '<div class="device-stat"><span>Temperatura</span><strong>' + sim.temperature + ' °C</strong></div></div>';
+                }
+                return '<div class="water-visual"><div class="water-tank ' + (device.on ? "" : "off") + '"></div>' +
+                    (device.on ? '<div class="water-drop"></div>' : '') + '</div>' +
+                    '<div class="device-stat-row"><div class="device-stat"><span>Przepływ</span><strong>' + sim.flow + '%</strong></div>' +
+                    '<div class="device-stat"><span>Temperatura</span><strong>' + sim.temperature + ' °C</strong></div></div>';
+            }
+            if (category == "appliance") {
+                var lowerName = device.name.toLowerCase();
+                if (lowerName.indexOf("płyta indukcyj") != -1) {
+                    var zones = "";
+                    for (var z = 0; z < 4; z++) zones += '<div class="induction-zone ' + (device.on ? "on" : "") + '">' + (z + 1) + '</div>';
+                    return '<div class="induction-visual">' + zones + '</div><div class="tv-brand">' +
+                        escapeHtml(device.name) + ' · 4 strefy grzewcze</div>';
+                }
+                if (lowerName.indexOf("lodówka") != -1) {
+                    return '<div class="fridge-visual"><div class="fridge-door"><i class="fridge-handle"></i><i class="fridge-led"></i></div>' +
+                        '<div class="fridge-door"><i class="fridge-handle"></i></div></div><div class="tv-brand">' +
+                        escapeHtml(device.name) + ' · temperatura ' + (device.on ? "4 °C / -18 °C" : "wyłączona") + '</div>';
+                }
+                if (lowerName.indexOf("szafka whisky") != -1) {
+                    var bottles = "";
+                    for (var b = 0; b < 5; b++) bottles += '<div class="whisky-bottle"></div>';
+                    return '<div class="cabinet-visual"><div class="cabinet-light" style="opacity:' + (device.on ? 1 : .12) + '"></div>' +
+                        bottles + '</div><div class="tv-brand">' + escapeHtml(device.name) + ' · oświetlenie LED ' +
+                        (device.on ? "włączone" : "wyłączone") + '</div>';
+                }
+                if (lowerName.indexOf("pralka") != -1 || lowerName.indexOf("zmywarka") != -1) {
+                    return '<div class="washing-visual"><div class="washing-display">' +
+                        (sim.running ? escapeHtml(sim.mode) + " " + sim.level + "%" : "STANDBY") +
+                        '</div><div class="washing-door"><span></span></div></div><div class="tv-brand">' + escapeHtml(device.name) + '</div>';
+                }
+                if (lowerName.indexOf("piekarnik") != -1 || lowerName.indexOf("mikrofal") != -1) {
+                    return '<div class="oven-visual"><div class="oven-display">' +
+                        (device.on ? escapeHtml(sim.mode) + " · " + sim.level + "%" : "STANDBY") +
+                        '</div><div class="oven-window"></div></div><div class="tv-brand">' + escapeHtml(device.name) + '</div>';
+                }
+                if (lowerName.indexOf("okap") != -1) {
+                    return '<div class="hood-visual"><div class="hood-light" style="opacity:' + (device.on ? 1 : .15) + '"></div></div>' +
+                        '<div class="tv-brand">' + escapeHtml(device.name) + ' · tryb ' + escapeHtml(sim.mode) + '</div>';
+                }
+                if (lowerName.indexOf("express") != -1) {
+                    return '<div class="coffee-visual"><div class="coffee-top"></div><div class="coffee-screen">' +
+                        (sim.running ? escapeHtml(sim.mode) : "JURA READY") + '</div><div class="coffee-cup"></div></div>' +
+                        '<div class="tv-brand">' + escapeHtml(device.name) + '</div>';
+                }
+                return '<div class="appliance-visual"><div class="appliance-display">' +
+                    (sim.running ? escapeHtml(sim.mode) + " · " + sim.level + "%" : "STANDBY") +
+                    '</div><div class="appliance-door" style="filter:' + (device.on ? 'brightness(1)' : 'brightness(.55)') + '"></div></div>' +
+                    '<div class="tv-brand">' + escapeHtml(device.name) + '</div>';
+            }
+            if (category == "network") {
+                return '<div class="network-visual"><div class="network-signal ' + (device.on ? "" : "off") + '"></div>' +
+                    '<div class="network-rack"></div><div class="network-rack"></div></div>' +
+                    '<div class="device-stat-row"><div class="device-stat"><span>Adres</span><strong>' + escapeHtml(sim.ip) + '</strong></div>' +
+                    '<div class="device-stat"><span>Stan</span><strong>' + (device.on ? "ONLINE" : "OFFLINE") + '</strong></div></div>';
+            }
+            if (category == "intercom") {
+                return '<div class="lock-visual"><div class="lock-wheel">◉</div><div class="lock-state">' +
+                    (sim.doorOpen ? "DRZWI OTWARTE" : "DOMOFON GOTOWY") + '</div></div>' +
+                    '<div class="tv-brand">Połączenie · ' + escapeHtml(device.room) + '</div>';
+            }
+            if (category == "switch") {
+                return '<div class="network-visual"><div class="network-signal ' + (device.on ? "" : "off") + '"></div>' +
+                    '<div class="lock-wheel" style="width:64px;height:64px;margin-bottom:43px;border-width:5px">' + (device.on ? "ON" : "OFF") + '</div></div>' +
+                    '<div class="tv-brand">' + escapeHtml(device.name) + ' · przełącznik zasilania</div>';
+            }
+            if (category == "fan") {
+                var fanSpeed = sim.level || 65;
+                return '<div class="fan-visual ' + (device.on ? "fan-running" : "") + '">' +
+                    '<div class="fan-blades" style="' + (device.on ? 'animation-duration:' + Math.max(.25, 1.2 - fanSpeed / 100) + 's' : '') + '"><span class="fan-blade b1"></span><span class="fan-blade b2"></span><span class="fan-blade b3"></span></div>' +
+                    '<div class="fan-hub">' + fanSpeed + '%</div></div><div class="tv-brand">' + escapeHtml(device.name) + ' · ' +
+                    (device.on ? "wentylator pracuje" : "wentylator zatrzymany") + '</div>';
+            }
+            if (category == "generator") {
+                return '<div class="generator-visual ' + (device.on ? "generator-running" : "") + '"><div class="generator-meter">' +
+                    (device.on ? sim.level + "% MOC" : "STANDBY") + '</div></div>' +
+                    '<div class="device-stat-row"><div class="device-stat"><span>Paliwo demo</span><strong>' + sim.level + '%</strong></div>' +
+                    '<div class="device-stat"><span>Stan</span><strong>' + (device.on ? "Zasilanie aktywne" : "Wyłączony") + '</strong></div></div>';
+            }
+            if (category == "computer") {
+                return '<div class="computer-visual"><div class="computer-screen ' + (device.on ? "" : "off") + '">' +
+                    (device.on ? "DESKTOP<br>■ SYSTEM OK" : "WYŁĄCZONY") + '</div><div class="computer-neck"></div><div class="computer-base"></div></div>' +
+                    '<div class="tv-brand">' + escapeHtml(device.name) + '</div>';
+            }
+            if (category == "transformer") {
+                return '<div class="transformer-visual"><i class="transformer-led" style="background:' + (device.on ? '#55cf98' : '#69777d') + ';box-shadow:' + (device.on ? '0 0 12px #55cf98' : 'none') + '"></i>' +
+                    '<div class="transformer-coil"></div><div class="transformer-coil"></div></div>' +
+                    '<div class="device-stat-row"><div class="device-stat"><span>Transformacja demo</span><strong>' + sim.level + '%</strong></div>' +
+                    '<div class="device-stat"><span>Zasilanie</span><strong>' + (device.on ? "Aktywne" : "Wyłączone") + '</strong></div></div>';
+            }
+            var caption = category == "climate" ? "Temperatura · tryb " + sim.mode :
+                (category == "shade" ? "Pozycja rolety · " + Math.round(device.value || 0) + "%" :
+                (category == "sensor" ? "Odczyt czujnika" :
+                (category == "lock" ? "Kontrola dostępu" :
+                (category == "water" ? "Przepływ " + sim.flow + "% · " + sim.temperature + " °C" :
+                (category == "appliance" ? "Tryb " + sim.mode : "Sterowanie i stan urządzenia")))));
+            return '<div class="generic-device-visual">' + escapeHtml(device.icon) + '</div>' +
+                '<div class="tv-brand">' + escapeHtml(device.name) + '</div>' +
+                '<div class="device-stat-row"><div class="device-stat"><span>Pomieszczenie</span><strong>' + escapeHtml(device.room) + '</strong></div>' +
+                '<div class="device-stat"><span>Funkcja</span><strong>' + escapeHtml(caption) + '</strong></div></div>';
+        }
+
+        function deviceSlider(label, value, min, max, step, handler) {
+            var numericValue = parseFloat(value);
+            if (isNaN(numericValue)) numericValue = min;
+            return '<div class="device-slider-row"><label id="deviceRangeLabel">' + escapeHtml(label) + ': ' + escapeHtml(value) + '</label>' +
+                '<input type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + numericValue + '" onchange="' + handler + '"></div>';
+        }
+
+        function renderDeviceControls(device, category, sim) {
+            var html = "";
+            if (category == "tv") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Źródło</span><strong>' + escapeHtml(sim.input) + '</strong></div>' +
+                    '<div class="device-stat"><span>Głośność</span><strong>' + sim.volume + '%</strong></div></div>' +
+                    deviceSlider("Jasność ekranu", sim.brightness + "%", 0, 100, 1, "setDeviceFeature(\'brightness\', this.value)") +
+                    '<div class="device-action-row"><button class="device-action" onclick="deviceAction(\'tv-home\')">Menu główne</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'tv-netflix\')">Netflix</button><button class="device-action" onclick="deviceAction(\'tv-input\')">Zmień źródło</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'tv-play\')">Odtwarzaj / pauza</button></div>';
+            } else if (category == "audio") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Częstotliwość FM</span><strong>' + sim.frequency.toFixed(1) + ' MHz</strong></div>' +
+                    '<div class="device-stat"><span>Bas</span><strong>' + sim.bass + ' dB</strong></div><div class="device-stat"><span>Tryb</span><strong>' + escapeHtml(sim.audioMode) + '</strong></div></div>' +
+                    deviceSlider("Głośność", Math.round(device.value || 0) + "%", 0, 100, 1, "changeDeviceValue(this.value)") +
+                    '<div class="device-action-row"><button class="device-action" onclick="deviceAction(\'audio-mute\')">' + (sim.muted ? "Włącz dźwięk" : "Wycisz") + '</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'audio-source\')">Źródło: ' + escapeHtml(sim.input) + '</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'audio-mode\')">Tryb dźwięku</button></div>' +
+                    '<div class="device-action-row"><button class="device-action" onclick="deviceAction(\'audio-tune-down\')">TUNE −</button><button class="device-action" onclick="deviceAction(\'audio-tune-up\')">TUNE +</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'audio-bass-down\')">BASS −</button><button class="device-action" onclick="deviceAction(\'audio-bass-up\')">BASS +</button></div>';
+            } else if (category == "light") {
+                html += deviceSlider("Jasność", Math.round(device.value || 0) + "%", 0, 100, 1, "changeDeviceValue(this.value)") +
+                    '<div class="device-action-row"><button class="device-action" onclick="deviceAction(\'light-scene-Jasne\')">Jasne</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'light-scene-Relaks\')">Relaks</button><button class="device-action" onclick="deviceAction(\'light-scene-Czytanie\')">Czytanie</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'light-scene-Noc\')">Noc</button></div>' +
+                    '<button class="device-action" onclick="deviceAction(\'light-fade\')">Powolne wygaszanie</button>';
+            } else if (category == "router") {
+                html += '<button class="device-action primary" onclick="deviceAction(\'router-refresh\')">Odśwież IP i wykres</button>' +
+                    deviceSlider("Przepustowość symulacyjna", Number(sim.speed).toFixed(1) + " G", 197, 455.8, 0.1, "setDeviceFeature(\'speed\', this.value)");
+            } else if (category == "vacuum") {
+                html += '<div class="device-action-row"><button class="device-action primary" onclick="deviceAction(\'vacuum-start\')">' +
+                    (sim.cleaning ? "Pauza" : "Rozpocznij sprzątanie") + '</button><button class="device-action" onclick="deviceAction(\'vacuum-dock\')">Powrót do stacji</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'vacuum-empty\')">Opróżnij pojemnik</button></div>' +
+                    '<button class="device-action" onclick="deviceAction(\'vacuum-mode\')">Tryb sprzątania: ' + escapeHtml(sim.cleanMode) + '</button>';
+            } else if (category == "climate") {
+                html += deviceSlider("Temperatura", Number(device.value || 20).toFixed(1) + " °C", 16, 30, 0.5, "changeDeviceValue(this.value)") +
+                    '<button class="device-action" onclick="deviceAction(\'mode-cycle\')">Tryb pracy: ' + escapeHtml(sim.mode) + '</button>';
+            } else if (category == "shade") {
+                html += deviceSlider("Otwarcie rolety", Math.round(device.value || 0) + "%", 0, 100, 1, "changeDeviceValue(this.value)") +
+                    '<div class="device-action-row"><button class="device-action" onclick="setDeviceFeature(\'mode\', \'Góra\')">Otwórz</button>' +
+                    '<button class="device-action" onclick="setDeviceFeature(\'mode\', \'Dół\')">Zamknij</button></div>';
+            } else if (category == "sensor") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Odczyt</span><strong>' + escapeHtml(device.sensor || getStatus(device)) + '</strong></div>' +
+                    '<div class="device-stat"><span>Wartość demo</span><strong>' + (typeof device.value == "number" ? device.value + "%" : "OK") + '</strong></div></div>' +
+                    '<button class="device-action" onclick="deviceAction(\'sensor-refresh\')">Odczytaj ponownie</button>';
+            } else if (category == "intercom") {
+                html += '<div class="device-action-row"><button class="device-action primary" onclick="deviceAction(\'intercom-answer\')">Odbierz połączenie</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'intercom-door\')">' + (sim.doorOpen ? "Zamknij drzwi" : "Otwórz drzwi") + '</button></div>' +
+                    '<div class="device-stat-row"><div class="device-stat"><span>Połączenie</span><strong>' + (sim.doorOpen ? "Drzwi otwarte" : "Gotowy") + '</strong></div></div>';
+            } else if (category == "water") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Przepływ</span><strong>' + sim.flow + '%</strong></div>' +
+                    '<div class="device-stat"><span>Temperatura</span><strong>' + sim.temperature + ' °C</strong></div></div>' +
+                    '<div class="device-action-row"><button class="device-action" onclick="deviceAction(\'water-flow-down\')">Przepływ −</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'water-flow-up\')">Przepływ +</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'water-temp-down\')">Temp. −</button><button class="device-action" onclick="deviceAction(\'water-temp-up\')">Temp. +</button></div>';
+            } else if (category == "appliance") {
+                html += '<div class="device-action-row"><button class="device-action" onclick="deviceAction(\'appliance-mode\')">Program: ' + escapeHtml(sim.mode) + '</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'appliance-run\')">' + (sim.running ? "Zatrzymaj program" : "Uruchom program") + '</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'mode-cycle\')">Zmień tryb</button></div>' +
+                    deviceSlider("Moc / intensywność", sim.level + "%", 0, 100, 1, "setDeviceFeature(\'level\', this.value)");
+            } else if (category == "network") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Adres</span><strong>' + escapeHtml(sim.ip) + '</strong></div>' +
+                    '<div class="device-stat"><span>Połączenie</span><strong>' + (device.on ? "Aktywne" : "Rozłączone") + '</strong></div></div>' +
+                    '<button class="device-action" onclick="deviceAction(\'network-restart\')">Uruchom ponownie połączenie</button>';
+            } else if (category == "lock") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Zamek</span><strong>' + (device.on ? "Zamknięty" : "Otwarty") + '</strong></div></div>' +
+                    '<button class="device-action primary" onclick="deviceAction(\'lock-toggle\')">' + (device.on ? "Odblokuj" : "Zablokuj") + '</button>';
+            } else if (category == "switch") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Stan zasilania</span><strong>' + (device.on ? "Włączony" : "Wyłączony") + '</strong></div>' +
+                    '<div class="device-stat"><span>Obciążenie demo</span><strong>' + sim.level + '%</strong></div></div>' +
+                    '<div class="device-action-row"><button class="device-action primary" onclick="toggleDevice(selectedDeviceId)">' +
+                    (device.on ? "Wyłącz obwód" : "Włącz obwód") + '</button><button class="device-action" onclick="deviceAction(\'mode-cycle\')">Tryb: ' +
+                    escapeHtml(sim.mode) + '</button></div>' +
+                    deviceSlider("Obciążenie symulacyjne", sim.level + "%", 0, 100, 1, "setDeviceFeature(\'level\', this.value)");
+            } else if (category == "fan") {
+                html += '<div class="device-action-row"><button class="device-action primary" onclick="toggleDevice(selectedDeviceId)">' +
+                    (device.on ? "Zatrzymaj wentylator" : "Uruchom wentylator") + '</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'mode-cycle\')">Tryb: ' + escapeHtml(sim.mode) + '</button></div>' +
+                    deviceSlider("Prędkość wentylatora", sim.level + "%", 0, 100, 5, "setDeviceFeature(\'level\', this.value)");
+            } else if (category == "generator") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Paliwo</span><strong>' + sim.level + '%</strong></div>' +
+                    '<div class="device-stat"><span>Tryb</span><strong>' + escapeHtml(sim.mode) + '</strong></div></div>' +
+                    '<div class="device-action-row"><button class="device-action primary" onclick="toggleDevice(selectedDeviceId)">' +
+                    (device.on ? "Wyłącz agregat" : "Uruchom agregat") + '</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'mode-cycle\')">Zmień tryb</button></div>' +
+                    deviceSlider("Poziom paliwa / obciążenie", sim.level + "%", 0, 100, 1, "setDeviceFeature(\'level\', this.value)");
+            } else if (category == "computer") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>System</span><strong>' + (device.on ? "Uruchomiony" : "Wyłączony") + '</strong></div>' +
+                    '<div class="device-stat"><span>Tryb demo</span><strong>' + escapeHtml(sim.mode) + '</strong></div></div>' +
+                    '<div class="device-action-row"><button class="device-action primary" onclick="toggleDevice(selectedDeviceId)">' +
+                    (device.on ? "Zamknij system" : "Uruchom system") + '</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'network-restart\')">Restart systemu</button></div>';
+            } else if (category == "transformer") {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Obciążenie</span><strong>' + sim.level + '%</strong></div>' +
+                    '<div class="device-stat"><span>Stan</span><strong>' + (device.on ? "Aktywny" : "Wyłączony") + '</strong></div></div>' +
+                    '<div class="device-action-row"><button class="device-action primary" onclick="toggleDevice(selectedDeviceId)">' +
+                    (device.on ? "Odłącz transformator" : "Podłącz transformator") + '</button></div>' +
+                    deviceSlider("Obciążenie transformatora", sim.level + "%", 0, 100, 1, "setDeviceFeature(\'level\', this.value)");
+            } else {
+                html += '<div class="device-stat-row"><div class="device-stat"><span>Tryb</span><strong>' + escapeHtml(sim.mode) + '</strong></div>' +
+                    '<div class="device-stat"><span>Poziom</span><strong>' + sim.level + '%</strong></div></div>' +
+                    '<div class="device-action-row"><button class="device-action" onclick="deviceAction(\'mode-cycle\')">Zmień tryb</button>' +
+                    '<button class="device-action" onclick="deviceAction(\'network-restart\')">Odśwież stan</button></div>' +
+                    deviceSlider("Poziom działania", sim.level + "%", 0, 100, 1, "setDeviceFeature(\'level\', this.value)");
+            }
+            return html;
+        }
+
+        function renderDeviceDetail() {
+            var device = getDevice(selectedDeviceId);
+            if (!device) return;
+            var sim = ensureDeviceSimulation(device);
+            var category = getDeviceCategory(device);
+            var detailIcon = document.getElementById("detailIcon");
+            if (detailIcon) detailIcon.innerHTML = escapeHtml(device.icon);
+            document.getElementById("detailName").innerHTML = escapeHtml(device.name);
+            document.getElementById("detailRoom").innerHTML = escapeHtml(device.room);
+            document.getElementById("detailStatus").innerHTML = escapeHtml(getStatus(device));
+            document.getElementById("detailPower").innerHTML = device.type == "sensor" ? "Czujnik — tylko podgląd" :
+                (category == "lock" ? (device.on ? "Odblokuj zamek" : "Zablokuj zamek") : (device.on ? "Wyłącz urządzenie" : "Włącz urządzenie"));
+            document.getElementById("detailPower").disabled = device.type == "sensor";
+            document.getElementById("deviceVisual").innerHTML = renderDeviceVisual(device, category, sim);
+            document.getElementById("deviceControls").innerHTML = renderDeviceControls(device, category, sim);
+            document.getElementById("deviceFeedback").innerHTML = escapeHtml(sim.feedback || "Wszystkie funkcje działają w symulacji lokalnej.");
+        }
+
+        function changeDeviceValue(value) {
+            var device = getDevice(selectedDeviceId);
+            if (!device) return;
+            device.value = Number(value);
+            var sim = ensureDeviceSimulation(device);
+            if (device.type == "light") sim.brightness = device.value;
+            if (device.type == "speaker") sim.volume = device.value;
+            if (device.type == "blind") {
+                device.on = device.value > 0;
+                if (device.on) device.lastValue = device.value;
+            }
+            var label = document.getElementById("deviceRangeLabel");
+            if (label) {
+                if (device.type == "thermostat") {
+                    label.innerHTML = "Temperatura: " + Number(device.value).toFixed(1) + " °C";
+                } else {
+                    label.innerHTML = (device.type == "light" ? "Jasność: " : (device.type == "blind" ? "Otwarcie rolety: " : "Głośność: ")) + Math.round(device.value) + "%";
+                }
+            }
+            document.getElementById("detailStatus").innerHTML = escapeHtml(getStatus(device));
+            document.getElementById("deviceVisual").innerHTML = renderDeviceVisual(device, getDeviceCategory(device), sim);
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+        }
+
+        function initializeControlSystems() {
+            var plcNames = [
+                ["PLC-01", "SIMATIC S7-1200", "Oświetlenie i sceny"],
+                ["PLC-02", "SIMATIC S7-1200", "HVAC i wentylacja"],
+                ["PLC-03", "SIMATIC S7-1500", "Wejścia i alarm"],
+                ["PLC-04", "SIMATIC S7-1200", "Media i urządzenia"],
+                ["PLC-05", "SIMATIC S7-1500", "Komunikacja i nadzór"]
+            ];
+            plcControllers = [];
+            for (var p = 0; p < plcNames.length; p++) {
+                plcControllers.push({ tag: plcNames[p][0], model: plcNames[p][1], area: plcNames[p][2],
+                    running: true, scans: 0, heartbeat: false, output: p % 2 == 0, load: 18 + p * 7 });
+            }
+            ventilationZones = [];
+            for (var r = 0; r < rooms.length; r++) {
+                var fanDevice = null;
+                for (var d = 0; d < devices.length; d++) {
+                    if (devices[d].room == rooms[r].name && getDeviceCategory(devices[d]) == "fan") fanDevice = devices[d];
+                }
+                ventilationZones.push({ room: rooms[r].name, name: fanDevice ? fanDevice.name : "Wentylator strefowy",
+                    deviceId: fanDevice ? fanDevice.id : null, on: fanDevice ? fanDevice.on : false, speed: fanDevice ? 55 : 0 });
+            }
+            alarmZones = [
+                { name: "Drzwi wejściowe", room: "Korytarz", type: "Kontakt magnetyczny", active: false },
+                { name: "Salon", room: "Salon", type: "Czujnik ruchu", active: false },
+                { name: "Kuchnia", room: "Kuchnia", type: "Dym / temperatura", active: false },
+                { name: "Łazienka", room: "Łazienka", type: "Zalanie / wilgoć", active: false },
+                { name: "Balkon", room: "Balkon", type: "Kontakt okienny", active: false },
+                { name: "Sypialnia", room: "Sypialnia", type: "Czujnik ruchu", active: false },
+                { name: "Centralny pokój", room: "Centralny pokój", type: "Strefa techniczna", active: false }
+            ];
+            doorLocks = [];
+            for (var l = 0; l < 20; l++) {
+                doorLocks.push({ tag: (l < 18 ? "M" : "K") + (l + 1 < 10 ? "0" : "") + (l + 1),
+                    type: l < 18 ? "Elektromagnetyczny" : "Mechaniczny",
+                    room: "Drzwi wejściowe", locked: true });
+            }
+            for (var c = 0; c < devices.length; c++) {
+                devices[c].approved = devices[c].id % 4 != 0;
+                devices[c].calibrationOffset = 0;
+                devices[c].lastCalibration = "Brak wpisu";
+            }
+            if (!plcLoopTimer) {
+                plcLoopTimer = window.setInterval(function () {
+                    for (var i = 0; i < plcControllers.length; i++) {
+                        if (!plcControllers[i].running) continue;
+                        plcControllers[i].scans++;
+                        plcControllers[i].heartbeat = !plcControllers[i].heartbeat;
+                        plcControllers[i].output = (plcControllers[i].scans + i) % 4 != 0;
+                    }
+                    refreshPlcTelemetry();
+                }, 800);
+            }
+        }
+
+        function renderHomeDashboard() {
+            if (!devices.length) return;
+            var active = 0;
+            var connected = "";
+            var connectedCount = 0;
+            var thermostat = getRoomDevice("Salon", "thermostat");
+            for (var i = 0; i < devices.length; i++) {
+                if (devices[i].on && devices[i].type != "sensor") active++;
+                if (devices[i].on) connectedCount++;
+                if (i < 12) {
+                    connected += '<div class="connection-row"><span>' + escapeHtml(devices[i].room + " · " + devices[i].name) +
+                        '</span><small>' + escapeHtml(devices[i].type.toUpperCase()) + '</small><b class="status-pill ' +
+                        (devices[i].on ? "" : "off") + '">' + (devices[i].on ? "ONLINE" : "OFFLINE") + '</b></div>';
+                }
+            }
+            document.getElementById("homeTemperature").innerHTML = thermostat && thermostat.on ? Number(thermostat.value).toFixed(1) + "°" : "—";
+            document.getElementById("homeActiveDevices").innerHTML = active;
+            document.getElementById("homeConnections").innerHTML = connectedCount + " / " + devices.length;
+            document.getElementById("homeConnectionList").innerHTML = connected;
+        }
+
+        function renderCabinet() {
+            var modules = [
+                ["PLC","5","SIMATIC"],
+                ["I/O","96","DI · DO · AI"],
+                ["ZASILANIE","24","PSU · UPS"],
+                ["OCHRONA","116","MCB · RCD"],
+                ["PRZEKAŹNIKI","280","K1–K280"],
+                ["ZACISKI","720","X1–X720"],
+                ["SIEĆ","156","ETH · BUS"]
+            ];
+            var html = "";
+            var rows = "";
+            for (var i = 0; i < modules.length; i++) {
+                html += '<div class="cabinet-module ' + (i == 0 ? "plc" : "") + '"><strong>' + modules[i][0] +
+                    '</strong><span>' + modules[i][2] + '</span><small>' + modules[i][1] + ' szt.</small></div>';
+                rows += '<tr><td>' + modules[i][0] + '</td><td>' + modules[i][2] + '</td><td>' + modules[i][1] + '</td></tr>';
+            }
+            document.getElementById("cabinetRack").innerHTML = html;
+            document.getElementById("cabinetComponentRows").innerHTML = rows;
+            renderCabinetSummary();
+        }
+
+        function renderCabinetSummary() {
+            var html = "";
+            for (var i = 0; i < plcControllers.length; i++) {
+                var plc = plcControllers[i];
+                html += '<div class="connection-row"><span><strong>' + plc.tag + '</strong> · ' + plc.model + '</span>' +
+                    '<small>' + plc.area + '</small><b class="status-pill ' + (plc.running ? "" : "off") + '">' +
+                    (plc.running ? "RUN" : "STOP") + '</b></div>';
+            }
+            var summary = document.getElementById("cabinetPlcSummary");
+            if (summary) summary.innerHTML = html;
+            var bus = document.getElementById("cabinetBusStatus");
+            if (bus) {
+                var running = 0;
+                for (var p = 0; p < plcControllers.length; p++) if (plcControllers[p].running) running++;
+                bus.innerHTML = running + " / 5 RUN";
+            }
+        }
+
+        function renderPlcControllers() {
+            var html = "";
+            var runningCount = 0;
+            var snippets = [
+                "IF scena THEN Q_lights := TRUE;\nEND_IF;",
+                "IF T_room > SP THEN FAN := ON;\nELSE FAN := AUTO;",
+                "IF contact_open AND armed THEN ALARM := TRUE;",
+                "CASE appliance OF\n  AUTO: cycle();\nEND_CASE;",
+                "PING devices;\nIF timeout THEN flag();"
+            ];
+            for (var i = 0; i < plcControllers.length; i++) {
+                var p = plcControllers[i];
+                if (p.running) runningCount++;
+                html += '<div class="plc-card"><div class="plc-title"><strong><i id="plcLed' + i + '" class="plc-led ' +
+                    (p.running && p.heartbeat ? "on" : "") + '"></i>' + p.tag + ' · ' + p.model + '</strong>' +
+                    '<span class="status-pill ' + (p.running ? "" : "off") + '">' + (p.running ? "RUN" : "STOP") + '</span></div>' +
+                    '<div class="mini-label">' + p.area + '</div><div class="plc-code">' + snippets[i] + '</div>' +
+                    '<div class="connection-row"><span>Cykl skanowania</span><b id="plcScan' + i + '">' + p.scans + '</b></div>' +
+                    '<div class="connection-row"><span>Obciążenie demo</span><b>' + p.load + '%</b></div>' +
+                    '<div class="connection-row"><span>Wyjście Q' + (i + 1) + '.0</span><b class="status-pill ' +
+                    (p.output ? "" : "off") + '" id="plcOutput' + i + '">' + (p.output ? "HIGH" : "LOW") + '</b></div>' +
+                    '<div class="loop-track"><div class="loop-progress" id="plcProgress' + i + '" style="width:' + (p.running ? 30 + (p.scans % 60) : 0) + '%"></div></div>' +
+                    '<button class="device-action ' + (p.running ? "" : "primary") + '" onclick="togglePlc(' + i + ')">' +
+                    (p.running ? "Zatrzymaj pętlę" : "Uruchom pętlę") + '</button></div>';
+            }
+            document.getElementById("plcControllers").innerHTML = html;
+            document.getElementById("plcGlobalStatus").innerHTML = runningCount + " / 5 W PĘTLI";
+            renderCabinetSummary();
+        }
+
+        function refreshPlcTelemetry() {
+            for (var i = 0; i < plcControllers.length; i++) {
+                var plc = plcControllers[i];
+                var scan = document.getElementById("plcScan" + i);
+                var led = document.getElementById("plcLed" + i);
+                var output = document.getElementById("plcOutput" + i);
+                var progress = document.getElementById("plcProgress" + i);
+                if (scan) scan.innerHTML = plc.scans;
+                if (led) led.className = "plc-led " + (plc.running && plc.heartbeat ? "on" : "");
+                if (output) {
+                    output.className = "status-pill " + (plc.output ? "" : "off");
+                    output.innerHTML = plc.output ? "HIGH" : "LOW";
+                }
+                if (progress) progress.style.width = plc.running ? 30 + (plc.scans % 60) + "%" : "0%";
+            }
+        }
+
+        function togglePlc(index) {
+            if (!plcControllers[index]) return;
+            plcControllers[index].running = !plcControllers[index].running;
+            renderPlcControllers();
+        }
+
+        function setAllPlcRunning(running) {
+            for (var i = 0; i < plcControllers.length; i++) plcControllers[i].running = running;
+            renderPlcControllers();
+        }
+
+        function renderVentilation() {
+            var layout = '<div class="duct-main">CENTRALA<br>' + (ventilationRunning ? "PRACA · 68%" : "STOP") + '</div>';
+            for (var i = 0; i < ventilationZones.length; i++) {
+                layout += '<span class="connection-line">↔</span><div class="duct-branch">' +
+                    escapeHtml(ventilationZones[i].room) + '<br>' + (ventilationZones[i].on ? ventilationZones[i].speed + "% · AIR" : "ZAMKNIĘTA") + '</div>';
+            }
+            document.getElementById("ductLayout").innerHTML = layout;
+            var html = "";
+            for (var z = 0; z < ventilationZones.length; z++) {
+                var zone = ventilationZones[z];
+                html += '<div class="zone-card"><h4>' + escapeHtml(zone.room) + ' · ' + escapeHtml(zone.name) + '</h4>' +
+                    '<div class="connection-row"><span>Wentylator</span><b class="status-pill ' + (zone.on ? "" : "off") + '">' +
+                    (zone.on ? "PRACA" : "STOP") + '</b></div><div class="telemetry-note">Przepływ demo: ' +
+                    (zone.on ? Math.round(zone.speed * .82) : 0) + ' m³/h</div>' +
+                    '<input type="range" min="0" max="100" step="5" value="' + zone.speed + '" onchange="setVentilationSpeed(' + z + ',this.value)">' +
+                    '<button class="device-action ' + (zone.on ? "" : "primary") + '" onclick="toggleVentilationFan(' + z + ')">' +
+                    (zone.on ? "Wyłącz wentylator" : "Włącz wentylator") + '</button></div>';
+            }
+            document.getElementById("ventilationZones").innerHTML = html;
+            document.getElementById("ventilationStatus").innerHTML = ventilationRunning ? "CENTRALA URUCHOMIONA" : "UKŁAD WSTRZYMANY";
+            document.getElementById("ventilationMasterButton").innerHTML = ventilationRunning ? "Zatrzymaj układ" : "Uruchom układ";
+        }
+
+        function toggleVentilation() {
+            ventilationRunning = !ventilationRunning;
+            for (var i = 0; i < ventilationZones.length; i++) {
+                ventilationZones[i].on = ventilationRunning;
+                if (ventilationRunning && ventilationZones[i].speed < 30) ventilationZones[i].speed = 55;
+                syncVentilationDevice(ventilationZones[i]);
+            }
+            renderVentilation();
+            renderDevices();
+            updateActiveCount();
+        }
+
+        function setAllVentilationFans(on) {
+            for (var i = 0; i < ventilationZones.length; i++) {
+                ventilationZones[i].on = on;
+                if (on && ventilationZones[i].speed < 30) ventilationZones[i].speed = 55;
+                syncVentilationDevice(ventilationZones[i]);
+            }
+            ventilationRunning = on;
+            renderVentilation();
+            renderDevices();
+            updateActiveCount();
+        }
+
+        function toggleVentilationFan(index) {
+            if (!ventilationZones[index]) return;
+            ventilationZones[index].on = !ventilationZones[index].on;
+            if (ventilationZones[index].on && ventilationZones[index].speed < 30) ventilationZones[index].speed = 55;
+            syncVentilationDevice(ventilationZones[index]);
+            renderVentilation();
+            renderDevices();
+            updateActiveCount();
+        }
+
+        function setVentilationSpeed(index, value) {
+            if (!ventilationZones[index]) return;
+            ventilationZones[index].speed = Number(value);
+            ventilationZones[index].on = ventilationZones[index].speed > 0;
+            syncVentilationDevice(ventilationZones[index]);
+            renderVentilation();
+            renderDevices();
+        }
+
+        function syncVentilationDevice(zone) {
+            if (zone.deviceId === null) return;
+            var fan = getDevice(zone.deviceId);
+            if (!fan) return;
+            fan.on = zone.on;
+            ensureDeviceSimulation(fan).level = zone.speed;
+        }
+
+        function renderCalibrationList() {
+            if (!devices.length) return;
+            var query = document.getElementById("calibrationSearch").value.toLowerCase();
+            var html = "";
+            var approved = 0;
+            var rejected = 0;
+            for (var i = 0; i < devices.length; i++) {
+                var d = devices[i];
+                if (d.approved) approved++; else rejected++;
+                if (query && d.name.toLowerCase().indexOf(query) == -1 && d.room.toLowerCase().indexOf(query) == -1) continue;
+                html += '<div class="calibration-row ' + (d.approved ? "approved" : "not-approved") + '">' +
+                    '<span class="cal-device">' + escapeHtml(d.name) + '</span><span class="cal-room">' + escapeHtml(d.room) + '</span>' +
+                    '<span class="mini-label">Offset ' + Number(d.calibrationOffset).toFixed(1) + '</span>' +
+                    '<button onclick="calibrateDevice(' + d.id + ')">Kalibruj</button>' +
+                    '<button class="' + (d.approved ? "locked" : "") + '" onclick="toggleApproved(' + d.id + ')">' +
+                    (d.approved ? "Approved" : "False") + '</button></div>';
+            }
+            document.getElementById("calibrationList").innerHTML = html || '<div class="empty-state">Brak urządzeń dla tego filtra.</div>';
+            document.getElementById("calibrationTotal").innerHTML = devices.length;
+            document.getElementById("approvedTotal").innerHTML = approved;
+            document.getElementById("falseTotal").innerHTML = rejected;
+        }
+
+        function calibrateDevice(id) {
+            var device = getDevice(id);
+            if (!device) return;
+            device.calibrationOffset = 0;
+            device.lastCalibration = "Skalibrowano";
+            device.approved = true;
+            renderCalibrationList();
+        }
+
+        function toggleApproved(id) {
+            var device = getDevice(id);
+            if (!device) return;
+            device.approved = !device.approved;
+            renderCalibrationList();
+        }
+
+        function setAllApproved(approved) {
+            for (var i = 0; i < devices.length; i++) devices[i].approved = approved;
+            renderCalibrationList();
+        }
+
+        function renderDoorLocks() {
+            var html = "";
+            var lockedCount = 0;
+            for (var i = 0; i < doorLocks.length; i++) {
+                var lock = doorLocks[i];
+                if (lock.locked) lockedCount++;
+                html += '<div class="lock-row"><span><strong>' + lock.tag + '</strong> · ' + lock.type + '</span>' +
+                    '<small>' + escapeHtml(lock.room) + '</small><button class="' + (lock.locked ? "locked" : "") +
+                    '" onclick="toggleDoorLock(' + i + ')">' + (lock.locked ? "ZAMKNIĘTY" : "OTWARTY") + '</button></div>';
+            }
+            document.getElementById("doorLockRows").innerHTML = html;
+            document.getElementById("doorLocksStatus").innerHTML = lockedCount + " / 20";
+            document.getElementById("doorTemperature").innerHTML = doorTemperature.toFixed(1) + "°";
+            document.getElementById("doorStatusBadge").innerHTML = lockedCount + " / 20 ZAMKNIĘTE";
+        }
+
+        function toggleDoorLock(index) {
+            if (!doorLocks[index]) return;
+            doorLocks[index].locked = !doorLocks[index].locked;
+            renderDoorLocks();
+        }
+
+        function setAllDoorLocks(locked) {
+            for (var i = 0; i < doorLocks.length; i++) doorLocks[i].locked = locked;
+            renderDoorLocks();
+        }
+
+        function refreshDoorTemperature() {
+            doorTemperature = Math.round((18 + Math.random() * 8) * 10) / 10;
+            renderDoorLocks();
+        }
+
+        var alarmEvents = [];
+        function renderAlarm() {
+            var html = "";
+            for (var i = 0; i < alarmZones.length; i++) {
+                var zone = alarmZones[i];
+                html += '<div class="alarm-card"><h4>' + escapeHtml(zone.name) + '</h4><p>' +
+                    escapeHtml(zone.room + " · " + zone.type) + '</p><div class="connection-row"><span>Stan czujnika</span>' +
+                    '<b class="status-pill ' + (zone.active ? "off" : "") + '">' + (zone.active ? "NARUSZENIE" : "GOTOWY") +
+                    '</b></div><button class="device-action" onclick="toggleAlarmZone(' + i + ')">' +
+                    (zone.active ? "Przywróć czujnik" : "Symuluj naruszenie") + '</button></div>';
+            }
+            document.getElementById("alarmZones").innerHTML = html;
+            document.getElementById("alarmStateBadge").innerHTML = alarmTriggered ? "ALARM" : (alarmArmed ? "UZBROJONY" : "ROZBROJONY");
+            document.getElementById("alarmArmButton").innerHTML = alarmArmed ? "Rozbrój alarm" : "Uzbrój alarm";
+            document.getElementById("alarmBanner").className = alarmTriggered ? "alarm-banner triggered" : "alarm-banner";
+            document.getElementById("alarmBanner").innerHTML = alarmTriggered ? "ALARM DEMO · naruszenie strefy — sprawdź dziennik zdarzeń." :
+                (alarmArmed ? "System uzbrojony. Czujniki monitorują strefy w symulacji." : "System rozbrojony. Brak aktywnych alarmów.");
+            var log = "";
+            for (var e = 0; e < alarmEvents.length; e++) {
+                log += '<div class="connection-row"><span>' + escapeHtml(alarmEvents[e]) + '</span><b class="status-pill">DEMO</b></div>';
+            }
+            document.getElementById("alarmEventLog").innerHTML = log || '<div class="telemetry-note">Brak zarejestrowanych zdarzeń.</div>';
+        }
+
+        function toggleAlarmArm() {
+            alarmArmed = !alarmArmed;
+            alarmEvents.unshift(alarmArmed ? "System uzbrojony" : "System rozbrojony");
+            renderAlarm();
+        }
+
+        function toggleAlarmZone(index) {
+            if (!alarmZones[index]) return;
+            alarmZones[index].active = !alarmZones[index].active;
+            if (alarmZones[index].active) {
+                var event = "Naruszenie: " + alarmZones[index].name + " · " + alarmZones[index].room;
+                alarmEvents.unshift(event);
+                if (alarmArmed) alarmTriggered = true;
+            }
+            renderAlarm();
+        }
+
+        function simulateAlarmEvent() {
+            var index = Math.floor(Math.random() * alarmZones.length);
+            alarmZones[index].active = true;
+            alarmEvents.unshift("Test czujnika: " + alarmZones[index].name + " · " + alarmZones[index].room);
+            if (alarmArmed) alarmTriggered = true;
+            renderAlarm();
+        }
+
+        function resetAlarm() {
+            alarmTriggered = false;
+            for (var i = 0; i < alarmZones.length; i++) alarmZones[i].active = false;
+            alarmEvents.unshift("Zdarzenie skasowane / czujniki przywrócone");
+            renderAlarm();
+        }
+
+        function setVisible(id, visible) {
+            var element = document.getElementById(id);
+            if (element) element.className = visible ? element.className.replace(/\bview-hidden\b/g, "") :
+                (element.className.indexOf("view-hidden") == -1 ? element.className + " view-hidden" : element.className);
+        }
+
+        function navigateByName(section) {
+            var indexes = { "Dom":0, "Plan":1, "Urządzenia":2, "Automatyka":3, "Ustawienia":4,
+                "Wentylacja":5, "PLC CONTROL":6, "Alarm":7, "DOOR":8 };
+            var buttons = document.getElementsByClassName("nav-button");
+            var index = indexes[section];
+            if (typeof index == "number" && buttons[index]) navigateTo(section, buttons[index]);
+        }
+
+        function navigateTo(section, button) {
+            var buttons = document.getElementsByClassName("nav-button");
+            for (var i = 0; i < buttons.length; i++) buttons[i].className = "nav-button";
+            if (button) button.className = "nav-button active";
+            document.getElementsByClassName("app")[0].className = "app";
+            document.getElementById("roomDetail").className = "room-detail-card";
+            document.getElementById("roomDetail").style.display = "none";
+            var ids = ["homeDashboard","planSection","floorplanCard","simulation","summaryCards","notice","scenesSection","scenesGrid",
+                "roomsSection","roomFilters","devices","settingsSection","automationPage","ventilationPage","plcPage","alarmPage","doorPage"];
+            for (var j = 0; j < ids.length; j++) setVisible(ids[j], false);
+            document.getElementById("deviceSearch").style.display = "none";
+            if (section == "Dom") {
+                setVisible("homeDashboard", true);
+                setVisible("simulation", true);
+                setVisible("summaryCards", true);
+                setVisible("notice", true);
+                setVisible("scenesSection", true);
+                setVisible("scenesGrid", true);
+            } else if (section == "Plan") {
+                setVisible("planSection", true);
+                setVisible("floorplanCard", true);
+            } else if (section == "Urządzenia") {
+                setVisible("roomsSection", true);
+                setVisible("roomFilters", true);
+                setVisible("devices", true);
+                document.getElementById("roomsSection").style.display = "flex";
+                document.getElementById("roomFilters").style.display = "flex";
+                document.getElementById("devices").style.display = "flex";
+                document.getElementById("deviceSearch").style.display = "";
+            } else if (section == "Automatyka") setVisible("automationPage", true);
+            else if (section == "Ustawienia") setVisible("settingsSection", true);
+            else if (section == "Wentylacja") setVisible("ventilationPage", true);
+            else if (section == "PLC CONTROL") setVisible("plcPage", true);
+            else if (section == "Alarm") setVisible("alarmPage", true);
+            else if (section == "DOOR") setVisible("doorPage", true);
+            var main = document.getElementsByClassName("main")[0];
+            if (main) main.scrollTop = 0;
+            if (section == "Ustawienia") renderCalibrationList();
+            if (section == "Automatyka") { renderCabinet(); }
+            if (section == "PLC CONTROL") renderPlcControllers();
+            if (section == "Wentylacja") renderVentilation();
+            if (section == "Alarm") renderAlarm();
+            if (section == "DOOR") renderDoorLocks();
+            renderHomeDashboard();
+        }
+
+        window.onload = function () {
+            self.resizeTo(1120, 720);
+            initializeDevices();
+            initializeControlSystems();
+            renderDevices();
+            updateActiveCount();
+            renderFloorPlan();
+            renderRoomDetail();
+            renderCabinet();
+            renderPlcControllers();
+            renderVentilation();
+            renderAlarm();
+            renderDoorLocks();
+            renderCalibrationList();
+            document.getElementById("roomDetail").style.display = "none";
+            addSimulationEvent("Gotowa do uruchomienia");
+            navigateByName("Dom");
+        };
+    </script>
+    <meta name="theme-color" content="#d71920">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Smart Home">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+</head>
+<body>
+    <div class="app">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">⌂</div>
+                <div>MITSUBISHI<br>ELECTRIC</div>
+            </div>
+            <button class="nav-button active" onclick="navigateTo('Dom', this)"><span>⌂</span>Dom</button>
+            <button class="nav-button" onclick="navigateTo('Plan', this)"><span>▦</span>Rzut mieszkania</button>
+            <button class="nav-button" onclick="navigateTo('Urządzenia', this)"><span>◉</span>Urządzenia</button>
+            <button class="nav-button" onclick="navigateTo('Automatyka', this)"><span>✦</span>Automatyka</button>
+            <button class="nav-button" onclick="navigateTo('Ustawienia', this)"><span>⚙</span>Ustawienia</button>
+            <button class="nav-button" onclick="navigateTo('Wentylacja', this)"><span>≋</span>Wentylacja</button>
+            <button class="nav-button" onclick="navigateTo('PLC CONTROL', this)"><span>▤</span>PLC CONTROL</button>
+            <button class="nav-button" onclick="navigateTo('Alarm', this)"><span>◈</span>Alarm</button>
+            <button class="nav-button" onclick="navigateTo('DOOR', this)"><span>▣</span>DOOR</button>
+        </aside>
+        <main class="main">
+            <div class="topbar" id="pageTop">
+                <div>
+                    <div class="eyebrow">Prototyp sterowania inteligentnym domem</div>
+                    <h1>Mitsubishi Electric</h1>
+                </div>
+                <input class="search" id="deviceSearch" type="search" placeholder="Szukaj urządzenia..." onkeyup="renderDevices()">
+                <div class="avatar">●</div>
+            </div>
+
+            <section id="homeDashboard" class="page-view">
+                <div class="page-heading">
+                    <div><h2>Centrum domu</h2><p>Stan instalacji i połączeń · wszystkie odczyty są symulowane lokalnie</p></div>
+                    <div class="page-badge">● SYSTEM DEMO</div>
+                </div>
+                <div class="dash-grid">
+                    <div class="dash-card"><span>Temperatura salonu</span><strong id="homeTemperature">21.5°</strong><small>czujnik · odczyt demo</small></div>
+                    <div class="dash-card"><span>Aktywne urządzenia</span><strong id="homeActiveDevices">0</strong><small>zainstalowane w modelu</small></div>
+                    <div class="dash-card"><span>Połączenia</span><strong id="homeConnections">0 / 0</strong><small>stan symulacji sieci lokalnej</small></div>
+                    <div class="dash-card"><span>Szafa sterownicza</span><strong>1 397</strong><small>elementów · 5 sterowników PLC</small></div>
+                </div>
+                <div class="page-columns">
+                    <div class="control-panel">
+                        <h3>Topologia komunikacji</h3>
+                        <div class="connection-graph">
+                            <div class="connection-node"><strong>5 × PLC</strong>SIMATIC · DEMO</div><span class="connection-line">↔</span>
+                            <div class="connection-node"><strong>Ethernet</strong>magistrala</div><span class="connection-line">↔</span>
+                            <div class="connection-node"><strong>Urządzenia</strong>lokalne I/O</div>
+                            <div class="connection-node"><strong>Czujniki</strong>stany wejść</div><span class="connection-line">→</span>
+                            <div class="connection-node"><strong>Automatyka</strong>pętle programu</div>
+                        </div>
+                        <div class="telemetry-note">Schemat poglądowy — nie przedstawia rzeczywistych połączeń ani konfiguracji sprzętu.</div>
+                    </div>
+                    <div class="control-panel">
+                        <h3>Połączenia urządzeń</h3>
+                        <div class="connection-list" id="homeConnectionList"></div>
+                    </div>
+                </div>
+                <div class="page-action-bar">
+                    <button class="action-button primary" onclick="navigateByName('Automatyka')">Podgląd szafy sterowniczej</button>
+                    <button class="action-button" onclick="setAllLights(true)">Włącz wszystkie światła</button>
+                    <button class="action-button" onclick="setAllLights(false)">Wyłącz wszystkie światła</button>
+                </div>
+            </section>
+
+            <section id="automationPage" class="page-view view-hidden">
+                <div class="page-heading">
+                    <div><h2>Automatyka · szafa sterownicza</h2><p>Model demonstracyjny instalacji — szczegóły i oznaczenia elementów</p></div>
+                    <div class="page-badge">MODEL · 1 397 ELEMENTÓW</div>
+                </div>
+                <div class="dash-grid">
+                    <div class="dash-card"><span>Kontrolery PLC</span><strong>05</strong><small>Siemens SIMATIC · model</small></div>
+                    <div class="dash-card"><span>Elementy szafy</span><strong>1 397</strong><small>zestawienie poglądowe</small></div>
+                    <div class="dash-card"><span>Obwody I/O</span><strong>96</strong><small>wejścia i wyjścia demo</small></div>
+                    <div class="dash-card"><span>Magistrala</span><strong id="cabinetBusStatus">GOTOWA</strong><small>Ethernet · symulacja lokalna</small></div>
+                </div>
+                <div class="cabinet-panel">
+                    <h3>Widok frontowy szafy · pola i segmenty</h3>
+                    <div class="cabinet-bus"></div>
+                    <div class="cabinet-rack" id="cabinetRack"></div>
+                    <div class="cabinet-bus"></div>
+                    <div class="telemetry-note">Oznaczenia i liczby opisują makietę programową. To nie jest dokumentacja wykonawcza ani schemat do podłączenia instalacji.</div>
+                </div>
+                <div class="page-columns">
+                    <div class="control-panel">
+                        <h3>Zestawienie elementów</h3>
+                        <table class="component-table"><thead><tr><th>Grupa</th><th>Oznaczenie demo</th><th>Ilość</th></tr></thead><tbody id="cabinetComponentRows"></tbody></table>
+                    </div>
+                    <div class="control-panel">
+                        <h3>Pięć sterowników w modelu</h3>
+                        <div class="connection-list" id="cabinetPlcSummary"></div>
+                        <div class="page-action-bar"><button class="action-button primary" onclick="navigateByName('PLC CONTROL')">Otwórz PLC CONTROL</button></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="ventilationPage" class="page-view view-hidden">
+                <div class="page-heading">
+                    <div><h2>Wentylacja</h2><p>Przepływ powietrza, gałęzie i wentylatory strefowe · symulacja</p></div>
+                    <div class="page-badge" id="ventilationStatus">UKŁAD WSTRZYMANY</div>
+                </div>
+                <div class="page-action-bar">
+                    <button class="action-button primary" id="ventilationMasterButton" onclick="toggleVentilation()">Uruchom układ</button>
+                    <button class="action-button" onclick="setAllVentilationFans(true)">Włącz wentylatory</button>
+                    <button class="action-button" onclick="setAllVentilationFans(false)">Wyłącz wentylatory</button>
+                </div>
+                <div class="duct-layout" id="ductLayout"></div>
+                <div class="telemetry-note">Wartości przepływu i prędkości są przykładowe. Wentylatory nie są połączone z rzeczywistą instalacją.</div>
+                <div class="zone-grid" id="ventilationZones"></div>
+            </section>
+
+            <section id="plcPage" class="page-view view-hidden">
+                <div class="page-heading">
+                    <div><h2>PLC CONTROL</h2><p>Pięć symulowanych sterowników Siemens SIMATIC · cykliczne programy demonstracyjne</p></div>
+                    <div class="page-badge" id="plcGlobalStatus">5 STEROWNIKÓW</div>
+                </div>
+                <div class="page-action-bar">
+                    <button class="action-button primary" onclick="setAllPlcRunning(true)">Uruchom wszystkie pętle</button>
+                    <button class="action-button" onclick="setAllPlcRunning(false)">Zatrzymaj wszystkie pętle</button>
+                </div>
+                <div class="plc-grid" id="plcControllers"></div>
+                <div class="telemetry-note">Programy są bezpiecznymi animacjami stanu w przeglądarce — nie są wykonywalnym kodem PLC i nie sterują sprzętem.</div>
+            </section>
+
+            <section id="alarmPage" class="page-view view-hidden">
+                <div class="page-heading">
+                    <div><h2>Alarm i bezpieczeństwo</h2><p>Strefy, czujniki i zdarzenia ochronne · tryb demonstracyjny</p></div>
+                    <div class="page-badge" id="alarmStateBadge">ROZBROJONY</div>
+                </div>
+                <div class="alarm-banner" id="alarmBanner">System rozbrojony. Brak aktywnych alarmów.</div>
+                <div class="page-action-bar">
+                    <button class="action-button primary" id="alarmArmButton" onclick="toggleAlarmArm()">Uzbrój alarm</button>
+                    <button class="action-button" onclick="simulateAlarmEvent()">Testuj czujnik</button>
+                    <button class="action-button" onclick="resetAlarm()">Kasuj zdarzenie</button>
+                </div>
+                <div class="alarm-grid" id="alarmZones"></div>
+                <div class="control-panel" style="margin-top:12px"><h3>Dziennik zdarzeń</h3><div class="connection-list" id="alarmEventLog"></div></div>
+            </section>
+
+            <section id="doorPage" class="page-view view-hidden">
+                <div class="page-heading">
+                    <div><h2>DOOR · zabezpieczenie drzwi</h2><p>18 zamków elektromagnetycznych, 2 zamki mechaniczne i czujnik temperatury · symulacja</p></div>
+                    <div class="page-badge" id="doorStatusBadge">20 ZAMKÓW · DEMO</div>
+                </div>
+                <div class="dash-grid">
+                    <div class="dash-card"><span>Zamki elektromagnetyczne</span><strong id="magneticLockCount">18</strong><small>pozycje M01–M18</small></div>
+                    <div class="dash-card"><span>Zamki mechaniczne</span><strong id="mechanicalLockCount">2</strong><small>pozycje K19–K20</small></div>
+                    <div class="dash-card"><span>Temperatura przy drzwiach</span><strong id="doorTemperature">21.4°</strong><small>czujnik demo</small></div>
+                    <div class="dash-card"><span>Stan zabezpieczeń</span><strong id="doorLocksStatus">20 / 20</strong><small>zamknięte</small></div>
+                </div>
+                <div class="page-action-bar">
+                    <button class="action-button primary" onclick="setAllDoorLocks(true)">Zamknij wszystkie</button>
+                    <button class="action-button" onclick="setAllDoorLocks(false)">Otwórz wszystkie</button>
+                    <button class="action-button" onclick="refreshDoorTemperature()">Odczytaj temperaturę</button>
+                </div>
+                <div class="door-rows" id="doorLockRows"></div>
+                <div class="telemetry-note">To wyłącznie makieta panelu — nie obsługuje prawdziwych zamków ani systemów dostępu.</div>
+            </section>
+
+            <div class="section-title" id="planSection">
+                <h2>Plan mieszkania</h2><span>Widok z góry · wybierz pomieszczenie</span>
+            </div>
+            <div class="floorplan-card" id="floorplanCard">
+                <div class="floorplan-heading">
+                    <div>
+                        <h2>Rzut z rysunku technicznego</h2>
+                        <p>Podgląd wyodrębniony z załączonego DWG · kliknij pomieszczenie</p>
+                    </div>
+                    <div class="plan-area">Źródło DWG</div>
+                </div>
+                <div class="floorplan" id="floorplan" aria-label="Interaktywny rzut mieszkania">
+                    <div class="floorplan-canvas" id="floorplanCanvas"></div>
+                </div>
+                <div class="plan-legend">
+                    <span class="plan-live"><i></i>Stan demonstracyjny · ● światło · °C temperatura</span>
+                    <span>Wybierz obszar rzutu, aby otworzyć sterowanie</span>
+                </div>
+            </div>
+            <div class="room-detail-card" id="roomDetail"></div>
+
+            <div class="simulation">
+                <div class="simulation-status">
+                    <div class="simulation-dot" id="simulationDot"></div>
+                    <div class="simulation-copy">
+                        <strong>Symulacja domu</strong>
+                        <span id="simulationEvent">Gotowa do uruchomienia</span>
+                    </div>
+                </div>
+                <button class="action-button primary" id="simulationButton" onclick="toggleSimulation()">Uruchom symulację</button>
+            </div>
+
+            <div class="cards" id="summaryCards">
+                <div class="summary">
+                    <div class="summary-label">TRYB PRACY</div>
+                    <div class="summary-value">Demo lokalne</div>
+                    <div class="summary-meta" id="activeCount">5 aktywnych</div>
+                </div>
+                <div class="summary">
+                    <div class="summary-label">TEMPERATURA</div>
+                    <div class="summary-value" id="temperatureValue">21.5°</div>
+                    <div class="summary-meta orange">Odczyt demonstracyjny</div>
+                </div>
+            </div>
+
+            <div class="notice" id="notice"></div>
+
+            <div class="section-title" id="scenesSection">
+                <h2>Sceny</h2><span>Jedno kliknięcie zmienia kilka urządzeń</span>
+            </div>
+            <div class="scenes" id="scenesGrid">
+                <button class="scene" onclick="sceneClick('Powrót do domu')"><span>⌂</span>Powrót do domu</button>
+                <button class="scene" onclick="sceneClick('Dobranoc')"><span>☾</span>Dobranoc</button>
+                <button class="scene" onclick="sceneClick('Poza domem')"><span>↗</span>Poza domem</button>
+            </div>
+
+            <div class="section-title" id="roomsSection">
+                <h2>Urządzenia</h2><span>Kliknij kafelek, aby otworzyć sterowanie</span>
+            </div>
+            <div class="rooms" id="roomFilters">
+                <button class="room active" data-room="Wszystkie" onclick="roomClick('Wszystkie')">Wszystkie</button>
+                <button class="room" data-room="Salon" onclick="roomClick('Salon')">Salon</button>
+                <button class="room" data-room="Sypialnia" onclick="roomClick('Sypialnia')">Sypialnia</button>
+                <button class="room" data-room="Korytarz" onclick="roomClick('Korytarz')">Korytarz</button>
+                <button class="room" data-room="Łazienka" onclick="roomClick('Łazienka')">Łazienka</button>
+                <button class="room" data-room="Kuchnia" onclick="roomClick('Kuchnia')">Kuchnia</button>
+                <button class="room" data-room="Centralny pokój" onclick="roomClick('Centralny pokój')">Centralny pokój</button>
+                <button class="room" data-room="Balkon" onclick="roomClick('Balkon')">Balkon</button>
+            </div>
+
+            <div class="devices" id="devices"></div>
+
+            <section id="settingsSection" class="page-view view-hidden">
+                <div class="page-heading">
+                    <div><h2>Ustawienia i kalibracja</h2><p>Każde urządzenie ma własny status Approved / False oraz lokalny wpis kalibracji</p></div>
+                    <div class="page-badge">LOKALNA KONFIGURACJA</div>
+                </div>
+                <div class="page-action-bar">
+                    <input class="search" id="calibrationSearch" type="search" placeholder="Filtruj urządzenia..." onkeyup="renderCalibrationList()">
+                    <button class="action-button" onclick="setAllApproved(true)">Oznacz wszystkie Approved</button>
+                    <button class="action-button" onclick="setAllApproved(false)">Oznacz wszystkie False</button>
+                </div>
+                <div class="dash-grid">
+                    <div class="dash-card"><span>Urządzenia z kalibracją</span><strong id="calibrationTotal">0</strong><small>każdy wpis ma oddzielny status</small></div>
+                    <div class="dash-card"><span>Approved</span><strong id="approvedTotal">0</strong><small>status akceptacji w modelu</small></div>
+                    <div class="dash-card"><span>False</span><strong id="falseTotal">0</strong><small>wymaga weryfikacji</small></div>
+                </div>
+                <div class="calibration-list" id="calibrationList"></div>
+                <div class="telemetry-note">Approved/False to etykiety testowe aplikacji, nie certyfikacja ani potwierdzenie bezpieczeństwa urządzeń.</div>
+            </section>
+        </main>
+    </div>
+    <div class="modal" id="deviceModal" onclick="if (event.target == this) closeDevice();">
+        <div class="modal-card">
+            <div class="modal-heading">
+                <h2>Szczegóły i sterowanie</h2>
+                <button class="close-button" onclick="closeDevice()">×</button>
+            </div>
+            <div class="modal-device-icon" id="detailIcon"></div>
+            <div class="modal-device-title" id="detailName"></div>
+            <div class="modal-device-room" id="detailRoom"></div>
+            <div class="device-workspace">
+                <div class="device-visual-panel" id="deviceVisual"></div>
+                <div class="device-controls-panel">
+                    <div class="device-control-heading">Stan i funkcje</div>
+                    <div class="detail-status" id="detailStatus"></div>
+                    <div id="deviceControls"></div>
+                    <button class="action-button primary" id="detailPower" onclick="toggleDevice(selectedDeviceId)"></button>
+                    <div class="device-feedback" id="deviceFeedback"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        if (window.location && window.location.protocol === "https:" && "serviceWorker" in navigator) {
+            navigator.serviceWorker.register("service-worker.js").catch(function (error) {
+                console.error("Nie udało się uruchomić trybu offline:", error);
+            });
+        }
+    </script>
+</body>
+</html>
